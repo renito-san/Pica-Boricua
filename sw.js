@@ -1,5 +1,5 @@
-// Pica Boricua — service worker (cache-first, caché versionada)
-const CACHE_NAME = "pica-boricua-v18"; // v15.3: advertencia de progreso local en la ayuda y el torneo
+// Pica Boricua — service worker v16 (cache-first, caché versionada)
+const CACHE_NAME = "pica-boricua-v20"; // v16 rehecha (decisión E1, 2026-12-18): salto de caché limpio desde v19 — el contenido cambió bajo el mismo nombre y ningún aparato debe quedarse con la copia anterior
 const PRECACHE_URLS = [
   "./",
   "./index.html",

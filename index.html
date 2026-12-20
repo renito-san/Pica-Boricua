@@ -1,4 +1,17 @@
 <!doctype html>
+<!-- ════════════════════════════════════════════════════════════════════
+     PICA BORICUA · v16 (reconstrucción limpia, 2026-12-17;
+     rehecha el 2026-12-18 por la decisión E1 de René)
+     Escrita completa en una sola pasada desde la SPEC de Fase 0
+     aprobada por René; no es un parche sobre la v15.3.
+     · Motor de sonido: bloque cerrado de la v15, trasplantado byte a
+       byte y verificado por sha256 (ver REPORTE-v16.md).
+     · Las 11 claves picaspr_* y las reglas del Torneo quedan intactas.
+     · Caché del service worker: pica-boricua-v20 (ver sw.js).
+     · Decisión E1 (2026-12-18): el cliente NO dispara el cierre
+       de semana del torneo en ninguna parte; la coronación no
+       la provoca el código al abrir el juego.
+     ════════════════════════════════════════════════════════════════════ -->
 <html lang="es">
   <head>
     <meta charset="utf-8" />
@@ -1781,6 +1794,20 @@
 
     <script>
       "use strict";
+      /* ════════════════════════════════════════════════════════════
+         MAPA DE MÓDULOS DE LA v16 (en este orden dentro del archivo)
+           1 · DATOS Y ESTADO — claves picaspr_*, saldo, contadores
+           2 · PISTA — dibujo SVG de la mesa y de los caballitos
+           3 · APUESTAS — tablero, tipos de jugada, billetes/dominós
+           4 · CARRERA — sorteo, juez único, animación, liquidación
+           5 · PUNTOS — niveles, Copa local, misiones del día
+           6 · TORNEO — Torneo en línea (Supabase), reglas intactas
+           7 · AUSPICIADORES — marco de 20 espacios + principal (pausa)
+           8 · INSTALACIÓN — PWA, aviso de instalación, medición
+           9 · SONIDO — bloque cerrado PicaSnd al final (trasplante v15)
+          10 · ANALÍTICA — GoatCounter, eventos de la spec §9
+         ════════════════════════════════════════════════════════════ */
+      /* ════════════ MÓDULO 1 · DATOS Y ESTADO ════════════ */
       /* ================= Datos del juego ================= */
       // Filas del tablero = carriles de la pista (fila 1 es el carril de afuera)
       var ROWS = [
@@ -1958,6 +1985,7 @@
       }
       function homePos(num) { return slotFrac(num); }
 
+      /* ════════════ MÓDULO 2 · PISTA ════════════ */
       /* ================= Pista SVG ================= */
       var SVGNS = "http://www.w3.org/2000/svg";
       var svg = $("trackSvg");
@@ -2433,6 +2461,7 @@
       }
       function placeAllHorses() { for (var n = 1; n <= 24; n++) placeHorse(n); }
 
+      /* ════════════ MÓDULO 3 · APUESTAS ════════════ */
       /* ================= Tablero de apuestas ================= */
       var board = $("board");
       function buildBoard() {
@@ -2770,6 +2799,7 @@
         ul.innerHTML = html;
       }
 
+      /* ════════════ MÓDULO 6 · TORNEO EN LÍNEA ════════════ */
       /* ================= TORNEO EN LÍNEA (Fase 2 · Supabase) =================
          La tabla real contra todos los jugadores, EN PARALELO a la Copa
          local contra metas (que no se toca): los mismos puntos de cada
@@ -2797,7 +2827,7 @@
       var TORNEO_KEY = "picaspr_torneo_v1";
       var SB_URL = "https://phaxlxnhkimcwbfdfyya.supabase.co";
       var SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoYXhseG5oa2ltY3diZmRmeXlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzkyNTcsImV4cCI6MjExMTA1NTI1N30.NN3MRDNFc1gqup5dvwLwLE7JIEOVrHycFQ61BMHnMqk";
-      var torneo = { alias: "", token: "", pending: {}, closeFor: "", lockedWeek: "", taken: false };
+      var torneo = { alias: "", token: "", pending: {}, lockedWeek: "", taken: false };
       var torneoFlushing = false;
       function torneoSave() {
         try { localStorage.setItem(TORNEO_KEY, JSON.stringify(torneo)); } catch (e) { /* navegador privado */ }
@@ -2809,7 +2839,6 @@
             torneo.alias = typeof t.alias === "string" ? t.alias : "";
             torneo.token = typeof t.token === "string" ? t.token : "";
             torneo.pending = (t.pending && typeof t.pending === "object") ? t.pending : {};
-            torneo.closeFor = typeof t.closeFor === "string" ? t.closeFor : "";
             torneo.lockedWeek = typeof t.lockedWeek === "string" ? t.lockedWeek : "";
             torneo.taken = t.taken === true;
           }
@@ -2965,23 +2994,6 @@
           torneoFlushPending();
         } catch (e) { /* el torneo nunca rompe la liquidación */ }
       }
-      /* Cierre de semana: al cargar, la semana pasada (lunes anterior)
-         se manda a coronar UNA vez por semana — el servidor valida que
-         sea pasada, corona al #1 y es idempotente. */
-      function torneoClosePrevWeek() {
-        try {
-          var prev = new Date(); prev.setDate(prev.getDate() - 7);
-          var prevKey = weekKeyOf(prev);
-          if (!prevKey || prevKey >= weekKeyOf(new Date())) return;
-          if (torneo.closeFor === prevKey) return;
-          torneo.closeFor = prevKey;
-          torneoSave();
-          fetch(SB_URL + "/rest/v1/rpc/close_week", {
-            method: "POST", headers: sbHeaders(),
-            body: JSON.stringify({ p_week: prevKey })
-          }).catch(function () { /* sin conexión: se reintenta en la próxima carga de otra semana */ });
-        } catch (e) { /* el cierre nunca bloquea el arranque */ }
-      }
       /* ---------- Identidad en el pliegue ---------- */
       function torneoRenderId(editing, errMsg) {
         var box = $("torneoId");
@@ -3122,7 +3134,6 @@
       function torneoInit() {
         torneoLoad();
         torneoRenderId(false, "");
-        torneoClosePrevWeek();
         torneoFlushPending(); // reintenta lo pendiente de sesiones anteriores
         var fold = $("copaFold");
         if (fold) {
@@ -3606,6 +3617,7 @@
         betTimers.push(setTimeout(end, 1400)); // seguridad: la carrera nunca se queda esperando
       }
 
+      /* ════════════ MÓDULO 4 · CARRERA ════════════ */
       /* ================= Carrera ================= */
       var rafId = null;
       var starting = false, replaying = false, lastRace = null;
@@ -4242,6 +4254,10 @@
          la carrera no se entera. */
       function launchBet(betObj) {
         var amt = betObj.amount;
+        /* ANALÍTICA v16 (spec §9): evento NUEVO «apuesta» — se hizo una
+           apuesta ya validada; el path lleva el tipo de jugada, sin datos
+           personales, con la misma convención de 'anuncio/<pos>-<num>'. */
+        try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'apuesta/' + betObj.type, event: true }); } catch (e) { /* GoatCounter no cargó: el juego sigue */ }
         var prevBal = state.balance;
         state.balance = round2(state.balance - amt);
         setPending(amt); // si la página recarga a mitad de carrera, se reembolsa al arrancar
@@ -4471,6 +4487,7 @@
         }
       });
 
+      /* ════════════ MÓDULO 8 · INSTALACIÓN ════════════ */
       /* ================= Aviso de instalación (una sola vez) =================
          Barra fina bajo el pliegue, encima de «La tradición». Solo
          sale en modo navegador: si el juego ya corre como app
@@ -4733,13 +4750,21 @@
         try {
           if (!isStandalone()) return;
           var COUNTED_KEY = "picaspr_instalada_contada_v1";
-          if (localStorage.getItem(COUNTED_KEY) === "1") return;
+          /* v16 (spec §9): si este aparato YA fue contado como instalado,
+             esta apertura es un REGRESO y se mide con el evento NUEVO
+             'vuelve'. Si nunca se contó, se mide 'instalada-apertura'
+             como siempre y la marca se guarda solo cuando el evento
+             salió. En modo navegador normal nunca se cuenta nada. */
+          var yaContada = localStorage.getItem(COUNTED_KEY) === "1";
+          var evento = yaContada ? 'vuelve' : 'instalada-apertura';
           var tries = 0;
           (function attempt() {
             tries++;
             if (window.goatcounter && goatcounter.count) {
-              goatcounter.count({ path: 'instalada-apertura', event: true });
-              try { localStorage.setItem(COUNTED_KEY, "1"); } catch (e) { /* navegador privado */ }
+              goatcounter.count({ path: evento, event: true });
+              if (!yaContada) {
+                try { localStorage.setItem(COUNTED_KEY, "1"); } catch (e) { /* navegador privado */ }
+              }
               return;
             }
             if (tries < 12) setTimeout(attempt, 700);
@@ -4756,6 +4781,10 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<!-- ════════════ MÓDULO 9 · SONIDO ════════════
+     Bloque CERRADO del motor PicaSnd: trasplantado de la v15 BYTE A
+     BYTE (sha256 idéntico, ver REPORTE-v16.md). No editar aquí dentro:
+     cualquier cambio de sonido se hace rehaciendo el bloque entero. -->
 <script>
 (function(){
 var F={manigueta:"sonidos/manigueta.wav",tac:"sonidos/tac.wav",moneda:"sonidos/moneda.wav",toc:"sonidos/toc.wav",victoria:"sonidos/victoria.wav",derrota:"sonidos/derrota.wav"};
