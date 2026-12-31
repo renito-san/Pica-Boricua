@@ -125,7 +125,7 @@
 // cuando René dé su veredicto jugándola. La forma, el juez,
 // el riel, la oclusión, los nombres y el sonido no cambian.
 
-const CACHE_NAME = "pica-escena-prototipo-v22";
+const CACHE_NAME = "pica-escena-prototipo-v22-1";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
