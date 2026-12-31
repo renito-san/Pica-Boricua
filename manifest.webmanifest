@@ -1,23 +1,24 @@
 {
-  "name": "Pica Boricua",
-  "short_name": "Pica Boricua",
+  "background_color": "#07331d",
   "description": "Las picas de Puerto Rico: apuesta sin dinero real, sin pasarte de la línea.",
-  "lang": "es",
-  "start_url": ".",
-  "scope": ".",
   "display": "standalone",
-  "background_color": "#025532",
-  "theme_color": "#1c6b3a",
   "icons": [
     {
-      "src": "icon-192.png",
       "sizes": "192x192",
+      "src": "https://picaboricua.com/icon-192.png",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
       "sizes": "512x512",
+      "src": "https://picaboricua.com/icon-512.png",
       "type": "image/png"
     }
-  ]
+  ],
+  "lang": "es",
+  "name": "Pica Boricua",
+  "orientation": "landscape",
+  "scope": "./",
+  "short_name": "Pica Boricua",
+  "start_url": "./",
+  "theme_color": "#07331d"
 }
