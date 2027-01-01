@@ -141,12 +141,22 @@
      el motor de dibujo, no el juego. El lienzo interno va a 1.5×
      (2880×1620) para que el zoom de la definición no pierda filo. */
   #raceCanvas{ position:absolute; left:0; top:0; width:1920px; height:1080px; pointer-events:none; }
-  #boardSvg polygon.cell{ fill:rgba(255,255,255,.03); stroke:rgba(247,234,210,.8); stroke-width:3; cursor:pointer; }
+  /* v23.2 (orden de René, 2027-01-01, tras jugar el vivo): las
+     LÍNEAS de la cuadrícula completa del tablero van en AMARILLO
+     pleno (#ffd23f, el --oro de la casa, opaco) y los NÚMEROS en
+     ROJO pleno (#ff2015) — tonos plenos, no pastel, para que se
+     lean sobre el verde del fieltro a tamaño de teléfono. La
+     selección y la casilla ganadora NO cambian: su señal siempre
+     fue el RELLENO dorado translúcido del interior de la casilla
+     (las líneas son uniformes en todo el tablero), así que siguen
+     distinguiéndose igual sobre el nuevo esquema, y el número
+     rojo sobre ese relleno se lee con su contorno oscuro. */
+  #boardSvg polygon.cell{ fill:rgba(255,255,255,.03); stroke:#ffd23f; stroke-width:3; cursor:pointer; }
   #boardSvg polygon.cell:hover{ fill:rgba(255,255,255,.13); }
   #boardSvg polygon.cell.sel{ fill:rgba(255,210,63,.42); }
   #boardSvg polygon.cell.wincell{ fill:rgba(255,210,63,.78); }
   #boardSvg text.cnum{
-    fill:var(--crema); font-weight:900; text-anchor:middle; dominant-baseline:central;
+    fill:#ff2015; font-weight:900; text-anchor:middle; dominant-baseline:central;
     paint-order:stroke; stroke:rgba(20,40,20,.55); stroke-width:5px; pointer-events:none;
     font-family:"Arial Black","Trebuchet MS",sans-serif;
   }
@@ -533,6 +543,34 @@
     background:linear-gradient(180deg,#ffc93f,#f2a007); color:#231303; border:0; border-radius:999px;
     font-size:21px; font-weight:900; padding:14px 34px; cursor:pointer; box-shadow:0 6px 0 #9a6200;
   }
+
+  /* ════════ mensaje de instalación (v23.3) ════════
+     Entre la bienvenida y el tutorial: la misma tarjeta verde
+     del velo, con los pasos de «Añadir a pantalla de inicio»
+     de la plataforma del jugador (iPhone o Android). */
+  #installVeil{
+    position:fixed; inset:0; z-index:70; background:rgba(3,24,12,.9);
+    display:flex; align-items:center; justify-content:center; padding:22px;
+  }
+  #installVeil[hidden]{ display:none; }
+  #installVeil .card{
+    background:linear-gradient(180deg,#0d5a30,#073a1f); border:2px solid rgba(255,210,63,.6);
+    border-radius:22px; padding:28px 30px; max-width:430px; text-align:center;
+    box-shadow:0 22px 50px rgba(0,0,0,.55);
+  }
+  #installVeil img{ width:110px; height:110px; object-fit:contain; }
+  #installVeil h1{ margin:10px 0 6px; font-size:27px; }
+  #installVeil p{ margin:0 0 14px; font-size:16.5px; line-height:1.5; opacity:.94; }
+  #installVeil ol{
+    margin:0 0 20px; padding-left:24px; text-align:left;
+    font-size:16px; line-height:1.5;
+  }
+  #installVeil li{ margin:6px 0; }
+  #installVeil li::marker{ color:#ffd23f; font-weight:900; }
+  #btnInstallGo{
+    background:linear-gradient(180deg,#ffc93f,#f2a007); color:#231303; border:0; border-radius:999px;
+    font-size:21px; font-weight:900; padding:14px 34px; cursor:pointer; box-shadow:0 6px 0 #9a6200;
+  }
   #confetti{ position:fixed; inset:0; z-index:65; pointer-events:none; }
 </style>
 </head>
@@ -656,6 +694,30 @@
       <h1>¡Bienvenido a la caseta!</h1>
       <p>La pica de tu pueblo, ahora en tu teléfono. Escoge tu número en el tablero, ponle el monto con las fichas del mostrador y dale a la placa de correr: gana el poste que quede más cerca de la marca sin pasarse.</p>
       <button id="btnPlay" type="button">¡A jugar!</button>
+    </div>
+  </div>
+
+  <!-- mensaje de instalación (v23.3): entre la bienvenida y el
+       tutorial, solo en el primer flujo y solo en teléfono —
+       los pasos de la plataforma del jugador (JS escoge) -->
+  <div id="installVeil" hidden>
+    <div class="card">
+      <img id="insLogo" alt="Pica Boricua">
+      <h1>¡Lleva la caseta en tu teléfono!</h1>
+      <p>Guarda Pica Boricua en tu pantalla de inicio y entra como una app: a pantalla completa y con un solo toque, sin pasar por el navegador.</p>
+      <ol id="insStepsIos" hidden>
+        <li>Toca el botón de <strong>Compartir</strong> — el cuadrado con la flecha hacia arriba.</li>
+        <li>Toca <strong>«Añadir a pantalla de inicio»</strong>.</li>
+        <li>Toca <strong>«Añadir»</strong>, arriba a la derecha.</li>
+        <li>Abre el juego desde el <strong>icono nuevo</strong> de tu pantalla de inicio.</li>
+      </ol>
+      <ol id="insStepsAndroid" hidden>
+        <li>Toca el menú <strong>⋮</strong> — los tres puntos de arriba a la derecha.</li>
+        <li>Toca <strong>«Añadir a pantalla de inicio»</strong> o <strong>«Instalar app»</strong>.</li>
+        <li>Confirma con <strong>«Añadir»</strong> o <strong>«Instalar»</strong>.</li>
+        <li>Abre el juego desde el <strong>icono nuevo</strong> de tu pantalla de inicio.</li>
+      </ol>
+      <button id="btnInstallGo" type="button">Seguir</button>
     </div>
   </div>
   <canvas id="confetti" hidden></canvas>
@@ -798,6 +860,16 @@ function judgeFinals(finals) {
    importante para el jugador. Quedan el ganador, tu jugada,
    si pegó y cuánto, el saldo y el historial completo. La
    regla del juego no cambia: solo se deja de listar a los demás.
+   AJUSTE v23.3 (2027-01-01): entre la bienvenida y el tutorial
+   entra el MENSAJE DE INSTALACIÓN — una tarjeta verde que guía
+   al jugador a guardar Pica Boricua en su pantalla de inicio
+   («como una app, a pantalla completa»), con los pasos de su
+   plataforma: iPhone (Compartir → «Añadir a pantalla de
+   inicio») o Android (menú ⋮ → «Añadir a pantalla de inicio» /
+   «Instalar app»). Solo en el primer flujo y una sola vez
+   (clave nueva picaspr_instalar_v1); si la app ya corre
+   instalada (standalone) o es escritorio, la pantalla no sale
+   y el flujo sigue directo al tutorial.
    ════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -1138,8 +1210,12 @@ function judgeFinals(finals) {
         var cen = cellCenter(r, c);
         s += '<polygon class="cell" data-r="' + r + '" data-c="' + c + '" data-num="' + n + '" points="' +
              corners.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '"/>';
+        // v23.2: los 24 números van en ROJO pleno (#ff2015), sin el
+        // damero naranja/crema anterior — el color efectivo lo fija
+        // la regla .cnum del CSS y este atributo queda en el mismo
+        // rojo para que la fuente no se contradiga.
         s += '<text class="cnum" x="' + cen[0].toFixed(1) + '" y="' + cen[1].toFixed(1) +
-             '" font-size="' + ROW_FONT[r] + '" fill="' + ((r + c) % 2 ? "#ff9a4d" : "#f7ead2") + '">' + n + "</text>";
+             '" font-size="' + ROW_FONT[r] + '" fill="#ff2015">' + n + "</text>";
       }
     }
     boardSvg.innerHTML = s;
@@ -2383,6 +2459,66 @@ function judgeFinals(finals) {
     if (tutIdx >= 0) tutPlace(TUT_STEPS[tutIdx].target ? TUT_STEPS[tutIdx].target() : null);
   });
 
+  /* ════════════ MÓDULO 6.5 · MENSAJE DE INSTALACIÓN (v23.3) ════════════
+     Entre la bienvenida y el tutorial, SOLO en el primer flujo:
+     la tarjeta verde del velo guía al jugador a guardar Pica
+     Boricua en su pantalla de inicio — entra como una app, a
+     pantalla completa — con los pasos de SU plataforma:
+     iPhone/iPad (Compartir → «Añadir a pantalla de inicio» →
+     «Añadir») o Android (menú ⋮ → «Añadir a pantalla de inicio»
+     o «Instalar app» → confirmar). Se enseña UNA sola vez
+     (clave nueva picaspr_instalar_v1, sin renombrar ninguna
+     existente) y solo como parte del primer flujo: si el
+     tutorial ya se vio, no se impone en visitas siguientes.
+     Si la app ya corre instalada (standalone) la pantalla NO
+     sale — ya lo hizo — y en escritorio u otros navegadores
+     sin ese flujo tampoco: el arranque sigue directo al
+     tutorial. El botón «Seguir» deja pasar siempre al
+     tutorial: nadie queda atrapado por no instalar nada. */
+  var INS_KEY = "picaspr_instalar_v1";
+  function insSeen() {
+    try { return !!localStorage.getItem(INS_KEY); } catch (e) { return true; }
+  }
+  function insMarkSeen() {
+    try { localStorage.setItem(INS_KEY, "1"); } catch (e) { /* navegador privado */ }
+  }
+  /* La plataforma manda los pasos: «ios», «android» o null
+     (escritorio y demás: sin pantalla). El iPad moderno se
+     anuncia como Macintosh: se reconoce por el toque. */
+  function installPlatform() {
+    var ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+    if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return "ios";
+    return null;
+  }
+  function installApplies() {
+    return !insSeen() && !tutSeen() && !isStandalone() && !!installPlatform();
+  }
+  function showInstall() {
+    var plat = installPlatform();
+    $("insStepsIos").hidden = plat !== "ios";
+    $("insStepsAndroid").hidden = plat !== "android";
+    // el medallón viaja diferido como el del velo: en local es
+    // logo.webp y en el publicado, la URL de producción — se
+    // copia la referencia del propio velo, sin cargar de más.
+    var il = $("insLogo"), vl = $("veilLogo");
+    if (il && vl && !il.getAttribute("src")) il.setAttribute("src", vl.getAttribute("data-src"));
+    $("installVeil").hidden = false;
+    insMarkSeen();   // se enseña una sola vez, salga como salga de ella
+  }
+  /* La puerta del primer flujo: bienvenida → instalación →
+     tutorial. Si la pantalla no aplica, el tutorial abre
+     como siempre. */
+  function flowStart() {
+    if (installApplies()) showInstall(); else tutStart();
+  }
+  $("btnInstallGo").addEventListener("click", function () {
+    snd("tac");
+    $("installVeil").hidden = true;
+    setTimeout(tutStart, 150);
+  });
+
   /* ───────── arranque ───────── */
   load();
   refundPending();
@@ -2428,8 +2564,10 @@ function judgeFinals(finals) {
     veil.hidden = true;
     try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
     snd("manigueta");
-    // primera vez de verdad: tras entrar a la escena, el tutorial
-    if (!tutSeen()) setTimeout(tutStart, 400);
+    // primera vez de verdad: tras entrar a la escena, el flujo
+    // de apertura (v23.3: instalación primero, si aplica, y
+    // detrás el tutorial)
+    if (!tutSeen()) setTimeout(flowStart, 400);
   });
 
   /* Medición de instalaciones (de la v16): la primera apertura en
@@ -2465,9 +2603,11 @@ function judgeFinals(finals) {
   })();
   // TUTORIAL de primera vez para quien ya vio el velo en versiones
   // anteriores (su velo no sale y no hay «¡A jugar!» que lo lance):
-  // si nunca lo ha visto, el tutorial abre solo tras el arranque.
-  // En un perfil limpio manda el botón del velo (ver btnPlay).
-  if (veil.hidden && !tutSeen()) setTimeout(tutStart, 600);
+  // si nunca lo ha visto, el flujo de apertura abre solo tras el
+  // arranque (v23.3: con su mensaje de instalación delante, si
+  // aplica). En un perfil limpio manda el botón del velo (ver
+  // btnPlay).
+  if (veil.hidden && !tutSeen()) setTimeout(flowStart, 600);
 
   // ganchos de prueba (no visibles): permiten conducir una carrera en QA
   window.__picaV2 = { state: state, horsePos: horsePos, placeCaballo: placeCaballo,
@@ -2478,6 +2618,12 @@ function judgeFinals(finals) {
                       presentation: PRES, fitStage: fitStage,
                       tutorialStart: tutStart,
                       tutorialStep: function () { return tutIdx; },
+                      installState: function () {
+                        return { visible: !$("installVeil").hidden,
+                                 platform: installPlatform(),
+                                 applies: installApplies(),
+                                 flag: (function () { try { return localStorage.getItem(INS_KEY); } catch (e) { return null; } })() };
+                      },
                       countersState: function () { return counters; } };
 })();
 

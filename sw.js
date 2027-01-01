@@ -134,8 +134,14 @@
 // carrera: el panel y el globo ya no enumeran a los que
 // quedaron cerca de la línea ni a los que se pasaron; quedan
 // el ganador, tu jugada, el saldo y el historial.
+// La v23.3 (2027-01-01) añade el MENSAJE DE INSTALACIÓN
+// entre la bienvenida y el tutorial: en el primer flujo, una
+// tarjeta guía al jugador a guardar la app en su pantalla de
+// inicio, con los pasos de su plataforma (iPhone o Android).
+// Una sola vez (picaspr_instalar_v1); en standalone o en
+// escritorio no sale.
 
-const CACHE_NAME = "pica-escena-prototipo-v23";
+const CACHE_NAME = "pica-escena-prototipo-v23-3";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
