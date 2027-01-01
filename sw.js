@@ -1,4 +1,4 @@
-// Pica Boricua — PROTOTIPO DE ESCENA v2 · service worker de la copia de prueba.
+// Pica Boricua — service worker de producción (picaboricua.com).
 // La caché v12 fuerza el refresco tras el PAQUETE DE ARREGLOS de la
 // auditoría 2026-12-28: la carrera se dibuja en un canvas (la capa
 // DOM no sostenía los frames), el juez corre en un Worker con su
@@ -71,11 +71,11 @@
 // re-ajuste: virar ya no encoge ni recompone nada).
 // La v19 fuerza el refresco tras el ARREGLO DE LA PASTILLA
 // (aprobado por René, 2026-12-28, jugando la v18): la pastilla
-// «PROTOTIPO · ESCENA» vivía a 16 px de etapa del borde que en
+// La pastilla de marca vivía a 16 px de etapa del borde que en
 // la vista girada es el borde derecho del teléfono y el
 // viewport visible del navegador dentro de la app — unos px
 // más estrecho que la pantalla física — se la comía («se lee
-// PROTOTIPO · ES y el resto queda fuera», verificado en su
+// la marca cortada y el resto queda fuera», verificado en su
 // grabación fotograma a fotograma). La pastilla baja a
 // top:330 de la etapa, con margen real desde la esquina y sin
 // cubrir tablero, pizarrita ni anillo. Nada más cambia: la
@@ -116,16 +116,26 @@
 // parpadeó. La forma v20, el juez, el riel, la oclusión y
 // los nombres no cambian.
 // La v22 fuerza el refresco tras la VERSIÓN COMPLETA
-// (2026-12-30): el Torneo en línea (Supabase) y la analítica
+// (2026-12-30): la competencia en línea (Supabase) y la analítica
 // (GoatCounter) de la v16 quedan RECONECTADOS en la escena —
-// módulo de torneo verbatim del vivo con su interfaz en el
+// módulo de competencia verbatim del vivo con su interfaz en el
 // pliegue del cuaderno, eventos de GoatCounter en los mismos
 // puntos del vivo y los contadores locales vivos. Es la
 // candidata a reemplazar al juego vivo en picaboricua.com
 // cuando René dé su veredicto jugándola. La forma, el juez,
 // el riel, la oclusión, los nombres y el sonido no cambian.
+// La v23 fuerza el refresco tras la VERSIÓN SIMPLE
+// (2027-01-01): la competencia en línea y los puntos de la casa
+// SALEN por completo (la app se queda con la apuesta y el
+// dinero) y entra el TUTORIAL de primera vez que señala la
+// mesa paso a paso. La forma, el juez, el riel, la oclusión,
+// los nombres, el sonido y la analítica no cambian.
+// La v23.1 (2027-01-01) simplifica el resultado de la
+// carrera: el panel y el globo ya no enumeran a los que
+// quedaron cerca de la línea ni a los que se pasaron; quedan
+// el ganador, tu jugada, el saldo y el historial.
 
-const CACHE_NAME = "pica-escena-prototipo-v22-1";
+const CACHE_NAME = "pica-escena-prototipo-v23";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
