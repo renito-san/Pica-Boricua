@@ -544,10 +544,12 @@
     font-size:21px; font-weight:900; padding:14px 34px; cursor:pointer; box-shadow:0 6px 0 #9a6200;
   }
 
-  /* ════════ mensaje de instalación (v23.3) ════════
+  /* ════════ mensaje de instalación (v23.3 · v23.4) ════════
      Entre la bienvenida y el tutorial: la misma tarjeta verde
      del velo, con los pasos de «Añadir a pantalla de inicio»
-     de la plataforma del jugador (iPhone o Android). */
+     de la plataforma del jugador (iPhone o Android). La v23.4
+     añade en iPhone la nota de Safari (fuera de Safari, iOS no
+     ofrece la opción en la hoja de Compartir). */
   #installVeil{
     position:fixed; inset:0; z-index:70; background:rgba(3,24,12,.9);
     display:flex; align-items:center; justify-content:center; padding:22px;
@@ -567,6 +569,9 @@
   }
   #installVeil li{ margin:6px 0; }
   #installVeil li::marker{ color:#ffd23f; font-weight:900; }
+  #installVeil .insNote{
+    margin:-8px 0 16px; font-size:14.5px; line-height:1.45; opacity:.88;
+  }
   #btnInstallGo{
     background:linear-gradient(180deg,#ffc93f,#f2a007); color:#231303; border:0; border-radius:999px;
     font-size:21px; font-weight:900; padding:14px 34px; cursor:pointer; box-shadow:0 6px 0 #9a6200;
@@ -697,9 +702,11 @@
     </div>
   </div>
 
-  <!-- mensaje de instalación (v23.3): entre la bienvenida y el
-       tutorial, solo en el primer flujo y solo en teléfono —
-       los pasos de la plataforma del jugador (JS escoge) -->
+  <!-- mensaje de instalación (v23.3 · v23.4): tras la bienvenida
+       y antes del tutorial si toca — una sola vez ante todo
+       jugador que no lo haya visto, nuevo o veterano, y solo en
+       teléfono: los pasos de la plataforma del jugador (JS
+       escoge); en iPhone, la nota de Safari bajo los pasos -->
   <div id="installVeil" hidden>
     <div class="card">
       <img id="insLogo" alt="Pica Boricua">
@@ -711,6 +718,7 @@
         <li>Toca <strong>«Añadir»</strong>, arriba a la derecha.</li>
         <li>Abre el juego desde el <strong>icono nuevo</strong> de tu pantalla de inicio.</li>
       </ol>
+      <p class="insNote" id="insNoteIos" hidden>¿No ves «Añadir a pantalla de inicio»? Estás en el navegador de otra app: abre <strong>picaboricua.com</strong> en <strong>Safari</strong> y toca Compartir otra vez.</p>
       <ol id="insStepsAndroid" hidden>
         <li>Toca el menú <strong>⋮</strong> — los tres puntos de arriba a la derecha.</li>
         <li>Toca <strong>«Añadir a pantalla de inicio»</strong> o <strong>«Instalar app»</strong>.</li>
@@ -866,10 +874,20 @@ function judgeFinals(finals) {
    («como una app, a pantalla completa»), con los pasos de su
    plataforma: iPhone (Compartir → «Añadir a pantalla de
    inicio») o Android (menú ⋮ → «Añadir a pantalla de inicio» /
-   «Instalar app»). Solo en el primer flujo y una sola vez
-   (clave nueva picaspr_instalar_v1); si la app ya corre
-   instalada (standalone) o es escritorio, la pantalla no sale
-   y el flujo sigue directo al tutorial.
+   «Instalar app»). Una sola vez (clave picaspr_instalar_v1);
+   si la app ya corre instalada (standalone) o es escritorio,
+   la pantalla no sale.
+   AJUSTE v23.4 (2027-01-01): la pantalla de instalación se
+   DESACOPLA del tutorial — la v23.3 la ataba a no haber visto
+   el tutorial y así ningún jugador veterano la veía jamás
+   (René la buscó en el vivo y no estaba en ningún sitio).
+   Ahora sale una vez ante todo jugador sin su marca, nuevo o
+   veterano, tras la bienvenida: antes del tutorial si toca, o
+   directa al juego si el tutorial ya se vio. Y la variante
+   de iPhone gana la NOTA DE SAFARI: fuera de Safari, iOS no
+   ofrece «Añadir a pantalla de inicio» en la hoja de
+   Compartir (al abrir desde el navegador de otra app hay que
+   abrir picaboricua.com en Safari y compartir otra vez).
    ════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -2459,22 +2477,29 @@ function judgeFinals(finals) {
     if (tutIdx >= 0) tutPlace(TUT_STEPS[tutIdx].target ? TUT_STEPS[tutIdx].target() : null);
   });
 
-  /* ════════════ MÓDULO 6.5 · MENSAJE DE INSTALACIÓN (v23.3) ════════════
-     Entre la bienvenida y el tutorial, SOLO en el primer flujo:
-     la tarjeta verde del velo guía al jugador a guardar Pica
-     Boricua en su pantalla de inicio — entra como una app, a
-     pantalla completa — con los pasos de SU plataforma:
-     iPhone/iPad (Compartir → «Añadir a pantalla de inicio» →
-     «Añadir») o Android (menú ⋮ → «Añadir a pantalla de inicio»
-     o «Instalar app» → confirmar). Se enseña UNA sola vez
-     (clave nueva picaspr_instalar_v1, sin renombrar ninguna
-     existente) y solo como parte del primer flujo: si el
-     tutorial ya se vio, no se impone en visitas siguientes.
-     Si la app ya corre instalada (standalone) la pantalla NO
-     sale — ya lo hizo — y en escritorio u otros navegadores
-     sin ese flujo tampoco: el arranque sigue directo al
-     tutorial. El botón «Seguir» deja pasar siempre al
-     tutorial: nadie queda atrapado por no instalar nada. */
+  /* ════════════ MÓDULO 6.5 · MENSAJE DE INSTALACIÓN (v23.3 · v23.4) ════════════
+     Tras la bienvenida, la tarjeta verde del velo guía al
+     jugador a guardar Pica Boricua en su pantalla de inicio —
+     entra como una app, a pantalla completa — con los pasos
+     de SU plataforma: iPhone/iPad (Compartir → «Añadir a
+     pantalla de inicio» → «Añadir») o Android (menú ⋮ →
+     «Añadir a pantalla de inicio» o «Instalar app» →
+     confirmar). En iPhone, una nota bajo los pasos avisa de
+     que fuera de Safari la opción no aparece en la hoja de
+     Compartir (verificado por René en su iPhone, 2027-01-01).
+     Se enseña UNA sola vez (clave picaspr_instalar_v1, sin
+     renombrar ninguna existente). La v23.4 la DESACOPLA del
+     tutorial: la v23.3 solo la enseñaba a quien tampoco había
+     visto el tutorial, y así quedaba invisible para todo
+     jugador veterano; ahora sale ante TODO jugador que no la
+     haya visto — nuevo o veterano — en su próxima apertura:
+     tras la bienvenida y antes del tutorial si este toca, o
+     directa al juego si el tutorial ya se vio. Si la app ya
+     corre instalada (standalone) la pantalla NO sale — ya lo
+     hizo — y en escritorio u otros navegadores sin ese flujo
+     tampoco. El botón «Seguir» deja pasar siempre: al
+     tutorial si toca, o al juego — nadie queda atrapado por
+     no instalar nada. */
   var INS_KEY = "picaspr_instalar_v1";
   function insSeen() {
     try { return !!localStorage.getItem(INS_KEY); } catch (e) { return true; }
@@ -2493,11 +2518,14 @@ function judgeFinals(finals) {
     return null;
   }
   function installApplies() {
-    return !insSeen() && !tutSeen() && !isStandalone() && !!installPlatform();
+    // v23.4: sin la condición del tutorial — la pantalla es de
+    // quien no la haya visto, haya visto el tutorial o no.
+    return !insSeen() && !isStandalone() && !!installPlatform();
   }
   function showInstall() {
     var plat = installPlatform();
     $("insStepsIos").hidden = plat !== "ios";
+    $("insNoteIos").hidden = plat !== "ios";
     $("insStepsAndroid").hidden = plat !== "android";
     // el medallón viaja diferido como el del velo: en local es
     // logo.webp y en el publicado, la URL de producción — se
@@ -2507,16 +2535,20 @@ function judgeFinals(finals) {
     $("installVeil").hidden = false;
     insMarkSeen();   // se enseña una sola vez, salga como salga de ella
   }
-  /* La puerta del primer flujo: bienvenida → instalación →
-     tutorial. Si la pantalla no aplica, el tutorial abre
-     como siempre. */
+  /* La puerta del flujo de apertura: bienvenida → instalación
+     (si el jugador no la ha visto) → tutorial (solo si no lo
+     ha visto). Si ninguno toca, no se abre nada y el jugador
+     queda en el juego. */
   function flowStart() {
-    if (installApplies()) showInstall(); else tutStart();
+    if (installApplies()) { showInstall(); return; }
+    if (!tutSeen()) tutStart();
   }
   $("btnInstallGo").addEventListener("click", function () {
     snd("tac");
     $("installVeil").hidden = true;
-    setTimeout(tutStart, 150);
+    // al tutorial solo si no se ha visto; el veterano va
+    // directo al juego, sin tutorial impuesto.
+    setTimeout(function () { if (!tutSeen()) tutStart(); }, 150);
   });
 
   /* ───────── arranque ───────── */
@@ -2564,10 +2596,11 @@ function judgeFinals(finals) {
     veil.hidden = true;
     try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
     snd("manigueta");
-    // primera vez de verdad: tras entrar a la escena, el flujo
-    // de apertura (v23.3: instalación primero, si aplica, y
-    // detrás el tutorial)
-    if (!tutSeen()) setTimeout(flowStart, 400);
+    // tras entrar a la escena corre el flujo de apertura
+    // (instalación si el jugador no la ha visto — v23.4: sea
+    // nuevo o veterano — y detrás el tutorial si toca); el
+    // propio flujo decide qué abre, si algo.
+    setTimeout(flowStart, 400);
   });
 
   /* Medición de instalaciones (de la v16): la primera apertura en
@@ -2601,13 +2634,13 @@ function judgeFinals(finals) {
       })();
     } catch (e) { /* la medición nunca rompe el arranque */ }
   })();
-  // TUTORIAL de primera vez para quien ya vio el velo en versiones
-  // anteriores (su velo no sale y no hay «¡A jugar!» que lo lance):
-  // si nunca lo ha visto, el flujo de apertura abre solo tras el
-  // arranque (v23.3: con su mensaje de instalación delante, si
-  // aplica). En un perfil limpio manda el botón del velo (ver
-  // btnPlay).
-  if (veil.hidden && !tutSeen()) setTimeout(flowStart, 600);
+  // Flujo de apertura para quien ya vio el velo en versiones
+  // anteriores (su velo no sale y no hay «¡A jugar!» que lo
+  // lance): abre solo tras el arranque — el mensaje de
+  // instalación si el jugador no lo ha visto (v23.4: también
+  // el veterano del tutorial) y el tutorial si nunca se vio.
+  // En un perfil limpio manda el botón del velo (ver btnPlay).
+  if (veil.hidden) setTimeout(flowStart, 600);
 
   // ganchos de prueba (no visibles): permiten conducir una carrera en QA
   window.__picaV2 = { state: state, horsePos: horsePos, placeCaballo: placeCaballo,

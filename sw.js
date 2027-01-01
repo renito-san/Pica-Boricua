@@ -140,8 +140,14 @@
 // inicio, con los pasos de su plataforma (iPhone o Android).
 // Una sola vez (picaspr_instalar_v1); en standalone o en
 // escritorio no sale.
+// La v23.4 (2027-01-01) desacopla ese mensaje del tutorial:
+// sale una vez ante todo jugador que no lo haya visto, nuevo
+// o veterano (antes solo lo veía quien tampoco había visto
+// el tutorial), y la variante de iPhone añade la nota de
+// Safari — fuera de Safari, iOS no ofrece «Añadir a pantalla
+// de inicio» en la hoja de Compartir.
 
-const CACHE_NAME = "pica-escena-prototipo-v23-3";
+const CACHE_NAME = "pica-escena-prototipo-v23-4";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
