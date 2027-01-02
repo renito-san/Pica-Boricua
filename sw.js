@@ -146,8 +146,42 @@
 // el tutorial), y la variante de iPhone añade la nota de
 // Safari — fuera de Safari, iOS no ofrece «Añadir a pantalla
 // de inicio» en la hoja de Compartir.
+// La v23.5 (2027-01-01) es el ARREGLO DE RAÍZ de René
+// («arréglalo, no hagas unos parches»): con la v23.4 ya en
+// vivo, la pantalla siguió sin salirle en su iPhone. Dos
+// frentes. (1) La guía de instalación queda PERMANENTE y
+// REABRIBLE: «¿Cómo se juega?» gana la entrada «Lleva la
+// caseta en tu teléfono», que abre la tarjeta cuando el
+// jugador quiera, sin depender de la aparición automática
+// de una sola vez (frágil por diseño: marcas locales y la
+// ventana exacta de la actualización). En standalone la
+// entrada no se pinta. (2) TOMA DE CONTROL: este SW ya
+// traía skipWaiting + clients.claim y navegaciones
+// network-first — la pieza que faltaba estaba en la página,
+// que solo registraba el SW y dejaba el descubrimiento de
+// la versión nueva al chequeo propio del navegador (que
+// puede reutilizar el sw.js de su caché HTTP por horas).
+// La página ahora pide registration.update() al cargar y
+// en cada pageshow, y se recarga una sola vez, con guarda,
+// cuando una versión nueva toma el control a mitad de
+// sesión (y también cuando el navegador restaura la vista
+// desde su memoria: pageshow persistido, la vista congelada
+// que a René le sobrevivió a dos publicaciones). La nota de
+// iPhone se corrige con la evidencia de su grabación: la
+// opción SÍ puede estar en la hoja de Compartir de otra
+// app, escondida bajo «Ver más» — la nota manda buscarla
+// ahí primero y deja Safari como reserva. Enmienda del
+// mismo día (decisión de René): el mensaje de instalación
+// enseña las DOS plataformas juntas, en dos secciones
+// rotuladas («En iPhone» / «En Android») — la del jugador
+// primero y marcada «TU TELÉFONO», la nota pegada a la
+// sección de iPhone — y es UNA sola versión del mensaje
+// en toda la app, la misma que abre la entrada permanente
+// de «¿Cómo se juega?». El esquema de cachés no cambia:
+// mismo nombre por versión, la nueva precarga lo suyo
+// como las anteriores.
 
-const CACHE_NAME = "pica-escena-prototipo-v23-4";
+const CACHE_NAME = "pica-escena-prototipo-v23-5";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
