@@ -180,8 +180,56 @@
 // de «¿Cómo se juega?». El esquema de cachés no cambia:
 // mismo nombre por versión, la nueva precarga lo suyo
 // como las anteriores.
+// La v23.6 (2027-01-01) fuerza el refresco tras las
+// INSTRUCCIONES DE ENTRADA de René (dictadas con fotos):
+// la bienvenida sale SIEMPRE en cada carga (la marca
+// picaspr_bienvenida_v2 deja de ser puerta) y la tarjeta
+// de instalación sale SIEMPRE tras ella en el flujo del
+// navegador de teléfono (la puerta de una sola vez de
+// picaspr_instalar_v1 sale; en standalone sigue
+// suprimida) — orden cerrado: bienvenida → instalación →
+// escena, con el tutorial de primera vez detrás de las
+// dos tarjetas. Y entra el AVISO DE LANDSCAPE: con la
+// escena activa y el teléfono en vertical, una pantalla
+// de la casa recomienda girar («Gira tu teléfono»), sin
+// botón de cerrar, y se quita sola al llegar el landscape
+// — instrucción nueva que DEROGA la línea de la spec del
+// 2026-12-28 «sin avisos de giro»; la presentación de la
+// escena no cambia. Las esquinas blancas del logo en las
+// dos tarjetas se recortan por CSS (el asset no se toca).
+// El motor, el juez, el sonido y la analítica no cambian.
+// La v23.7 (2027-01-02) fuerza el refresco tras el paquete
+// «A JUGAR MÁS» aprobado por René, montado sobre la v23.6
+// SIN tocar su flujo de entrada: «Repetir jugada» que
+// RE-COMPONE la jugada anterior y la deja puesta (ya no
+// la corre al tocarla, y se ofrece solo con jugada
+// anterior y saldo que la cubra); la caja de toque de las
+// fichas de monto al mínimo de 48×48 px CSS en el teléfono
+// landscape; «Compartir mi gane» tras ganar (imagen de
+// canvas de la casa, Web Share con archivo o WhatsApp, y
+// el evento GoatCounter «compartir»); los tres datos
+// curiosos verificados en el repertorio ambiental del
+// Piquero; la regla del poste enseñada en el resultado
+// con una línea del resultado real; y las ocho frases
+// nuevas del Piquero (seis verbatim, dos como plantilla
+// con el número real). El motor, el juez y el sonido no
+// cambian.
+// La v23.7.1 (2027-01-02) fuerza el refresco tras la
+// CORRECCIÓN DE LOS DOS DESTELLOS que René cazó en su
+// grabación de la v23.7 en prueba: las entregas entre
+// tarjetas de la entrada ahora montan la cobertura
+// siguiente antes de levantar la actual (cobertura
+// continua, sin temporizadores ni escena desnuda entre
+// tarjetas), y el aviso de landscape gana PRIORIDAD sobre
+// el tutorial por decisión suya del mismo día («La
+// pantalla de gira del teléfono se queda hasta que gires
+// el teléfono»): terminadas las tarjetas, en portrait el
+// aviso está arriba y se queda, el tutorial pendiente no
+// arranca hasta girar, y al volver a vertical a mitad de
+// tutorial o de escena el aviso regresa y todo continúa
+// intacto al acostarlo. Nada más cambia.
 
-const CACHE_NAME = "pica-escena-prototipo-v23-5";
+const CACHE_NAME = "pica-escena-prototipo-v23-7-1";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",

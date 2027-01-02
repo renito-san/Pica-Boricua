@@ -274,7 +274,7 @@
     box-shadow:0 -10px 22px rgba(0,0,0,.42), inset 0 3px 0 rgba(255,220,150,.35);
     padding:10px 26px 0;
   }
-  .signs-row{ display:flex; gap:14px; height:96px; }
+  .signs-row{ display:flex; gap:14px; height:96px; position:relative; z-index:1; }
   .sign{
     flex:1 1 0; position:relative; cursor:pointer; text-align:center;
     border:3px solid #40250c; border-radius:11px; color:var(--crema);
@@ -338,9 +338,16 @@
     transition:transform .15s ease, box-shadow .15s ease;
   }
   /* el blanco tocable se extiende sobre la franja de tiza (sin nada
-     interactivo ahí): la ficha dibujada mide 76 px de etapa y su
-     toque efectivo llega a ~104 px */
-  .domino-chip::after{ content:""; position:absolute; left:-4px; right:-4px; top:-29px; bottom:0; }
+     interactivo ahí) y un poco hacia abajo y los lados: la ficha
+     dibujada mide 76 px de etapa y su CAJA DE TOQUE llega a
+     154 px de alto × (ancho + 12) de etapa — v23.7, medida de
+     René: mínimo 48×48 px CSS en el teléfono landscape (a la
+     escala de 844×390, 0.3125, son 48.1 px de alto). La banda
+     superior del blanco cruza la franja de tiza y roza el borde
+     inferior de la fila de letreros; esa fila va con z-index
+     propio (.signs-row) para quedarse con los toques de SU borde
+     — el blanco de la ficha solo manda donde no hay otra cosa. */
+  .domino-chip::after{ content:""; position:absolute; left:-6px; right:-6px; top:-66px; bottom:-12px; }
   .domino-chip .cv{ font-size:41px; font-weight:900; letter-spacing:.01em; }
   .domino-chip .cp{ display:grid; grid-template-columns:repeat(2,9px); grid-auto-rows:9px; gap:3.5px; opacity:.75; }
   .domino-chip .cp i{ width:8px; height:8px; border-radius:50%; background:#2a2a2a; display:block; }
@@ -446,6 +453,18 @@
     text-shadow:0 2px 0 rgba(30,15,0,.55);
   }
   .btn-again.show{ display:block; }
+  /* la regla del poste, enseñada bajo el resultado (v23.7): una
+     línea generada del resultado real de la carrera */
+  #resultPanel .rrule{ font-size:26px; font-style:italic; color:#5a3a12; margin-top:6px; }
+  /* compartir el gane por WhatsApp / Web Share (v23.7) */
+  .btn-share{
+    display:block; width:100%; margin-top:14px; cursor:pointer;
+    border:3px solid #052a16; border-radius:12px; color:#eafff1;
+    background:linear-gradient(180deg,#0d5a30,#084023);
+    box-shadow:inset 0 2px 0 rgba(160,255,190,.35), 0 5px 9px rgba(0,0,0,.3);
+    font-size:29px; font-weight:900; padding:14px;
+    text-shadow:0 2px 0 rgba(0,30,10,.55);
+  }
   #noteSheet .hist{ font-size:27.5px; line-height:1.5; }
   #noteSheet .hist h4,#noteSheet details.note summary{
     margin:0 0 7px; font-size:24px; letter-spacing:.13em; color:#8a6d35; font-weight:900;
@@ -551,7 +570,13 @@
     border-radius:22px; padding:28px 30px; max-width:430px; text-align:center;
     box-shadow:0 22px 50px rgba(0,0,0,.55);
   }
-  #veil img{ width:110px; height:110px; object-fit:contain; }
+  /* El logo trae las esquinas en BLANCO sobre la tarjeta verde
+     (el medallón es una pastilla redondeada dentro de un lienzo
+     blanco; medido sobre logo.webp: su radio de esquina es
+     ≈14.7% del lienzo). Desde la v23.6 la imagen se recorta
+     con border-radius:15% + overflow:hidden — SOLO CSS, el
+     asset no se toca — y las esquinas blancas desaparecen. */
+  #veil img{ width:110px; height:110px; object-fit:contain; border-radius:15%; overflow:hidden; }
   #veil h1{ margin:10px 0 6px; font-size:29px; }
   #veil p{ margin:0 0 18px; font-size:16.5px; line-height:1.5; opacity:.94; }
   #btnPlay{
@@ -608,7 +633,7 @@
     margin-left:8px; vertical-align:2px; white-space:nowrap;
   }
   .insMine[hidden]{ display:none; }
-  #installVeil img{ width:110px; height:110px; object-fit:contain; }
+  #installVeil img{ width:110px; height:110px; object-fit:contain; border-radius:15%; overflow:hidden; }
   #installVeil h1{ margin:10px 0 6px; font-size:27px; }
   #installVeil p{ margin:0 0 14px; font-size:16.5px; line-height:1.5; opacity:.94; }
   #installVeil ol{
@@ -641,6 +666,59 @@
     #installVeil ol{ font-size:14.5px; }
     #btnInstallGo{ font-size:18px; padding:11px 28px; margin-top:12px; }
   }
+
+  /* ════════ aviso de landscape (v23.6) ════════
+     Instrucción de René (2027-01-01) que DEROGA la línea de
+     la spec del 2026-12-28 «sin avisos ni textos de gira el
+     teléfono»: la mejor forma de ver y jugar Pica Boricua es
+     en horizontal, así que con el teléfono en vertical esta
+     pantalla — la misma tarjeta verde de la casa, con su
+     medallón — cubre la ESCENA y recomienda girarlo. «Casi
+     obliga»: no trae botón de cerrar; girar el teléfono es
+     la salida, y al llegar el landscape se quita sola (la
+     lógica vive en el módulo 6.6 de la app). Solo aparece
+     con el flujo de entrada terminado: bienvenida,
+     instalación y tutorial se usan en vertical sin que el
+     aviso se meta en medio. El telefonito de contorno crema
+     se gira solo como pista visual (quieto a 90° si el
+     sistema pide menos movimiento).
+     CORRECCIÓN v23.7.1 (2027-01-02, decisión de René: «La
+     pantalla de gira del teléfono se queda hasta que gires
+     el teléfono»): el aviso gana PRIORIDAD sobre el tutorial
+     — terminadas las tarjetas de bienvenida e instalación
+     (esas sí van sin aviso, se usan en vertical), en
+     portrait el aviso está arriba y se queda: el tutorial
+     pendiente no arranca hasta girar, y si el teléfono
+     vuelve a vertical a mitad de tutorial o de escena, el
+     aviso regresa y todo continúa intacto al acostarlo. La
+     línea de arriba («el tutorial se usa en vertical sin
+     que el aviso se meta») queda derogada en ese punto. */
+  #rotateVeil{
+    position:fixed; inset:0; z-index:68; background:rgba(3,24,12,.94);
+    display:flex; align-items:center; justify-content:center; padding:22px;
+  }
+  #rotateVeil[hidden]{ display:none; }
+  #rotateVeil .card{
+    background:linear-gradient(180deg,#0d5a30,#073a1f); border:2px solid rgba(255,210,63,.6);
+    border-radius:22px; padding:28px 30px; max-width:430px; text-align:center;
+    box-shadow:0 22px 50px rgba(0,0,0,.55);
+  }
+  #rotateVeil img{ width:110px; height:110px; object-fit:contain; border-radius:15%; overflow:hidden; }
+  #rotateVeil h1{ margin:10px 0 6px; font-size:29px; }
+  #rotateVeil p{ margin:0 0 6px; font-size:16.5px; line-height:1.5; opacity:.94; }
+  .rotPhone{
+    width:40px; height:68px; border:3px solid #f3e9c8; border-radius:9px;
+    margin:18px auto 6px; position:relative;
+    animation:rotHint 2.2s ease-in-out infinite alternate;
+  }
+  .rotPhone::after{
+    content:""; position:absolute; left:50%; bottom:5px; width:14px; height:3px;
+    margin-left:-7px; border-radius:2px; background:#f3e9c8;
+  }
+  @keyframes rotHint{ from{ transform:rotate(0deg); } to{ transform:rotate(90deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .rotPhone{ animation:none; transform:rotate(90deg); }
+  }
   #confetti{ position:fixed; inset:0; z-index:65; pointer-events:none; }
 </style>
 </head>
@@ -655,7 +733,18 @@
        ningún texto de «gira el teléfono». UNA SOLA presentación
        (ampliación v15): la escena integrada es la misma en toda
        configuración — el modo compacto salió del código, no
-       quedó escondido. -->
+       quedó escondido.
+       ACTUALIZACIÓN v23.6 (2027-01-01, instrucciones de René
+       con fotos): esa línea de «sin avisos» queda DEROGADA en
+       dos puntos — (1) la ENTRADA gana dos tarjetas que salen
+       SIEMPRE en cada carga, en este orden: bienvenida →
+       instalación (en standalone, suprimida) → escena, con el
+       tutorial de primera vez detrás de las dos; (2) sobre la
+       ESCENA ya activa, con el teléfono en vertical, vive el
+       AVISO DE LANDSCAPE (#rotateVeil): recomienda girar y no
+       trae botón de cerrar. La presentación de la escena en
+       sí NO cambia: sigue landscape nativa, sin rotación CSS,
+       ajustada a la ventana visible. -->
 
   <div class="game" id="game">
     <section class="scene-card" id="sceneCard">
@@ -721,7 +810,7 @@
           <div class="ns-cols">
             <div class="ns-col-main">
               <div id="resultPanel" aria-live="polite"></div>
-              <button class="btn-again" id="btnAgain" type="button">↻ Otra vez la misma jugada</button>
+              <button class="btn-again" id="btnAgain" type="button">↻ Repetir jugada</button>
             </div>
             <div class="ns-col-hist">
               <div class="hist" id="histBox"><h4>HISTORIAL</h4><div id="histRows"></div></div>
@@ -780,10 +869,13 @@
     </div>
   </div>
 
-  <!-- mensaje de instalación (v23.3 · v23.4 · v23.5): tras la
-       bienvenida y antes del tutorial si toca — una sola vez ante
-       todo jugador que no lo haya visto, nuevo o veterano, y solo
-       en teléfono. UNA sola versión del mensaje en toda la app
+  <!-- mensaje de instalación (v23.3 · v23.4 · v23.5 · v23.6):
+       tras la bienvenida y antes del tutorial si toca — desde
+       la v23.6 sale SIEMPRE en cada entrada del navegador de
+       teléfono (la puerta de una sola vez de picaspr_instalar_v1
+       salió; la clave se sigue escribiendo pero ya no se
+       consulta), y solo se suprime en standalone, donde ya no
+       hace falta. UNA sola versión del mensaje en toda la app
        (decisión de René, v23.5): las DOS plataformas juntas, en
        dos secciones rotuladas; la del jugador va primero y
        marcada «TU TELÉFONO» (el JS reordena y marca), y la nota
@@ -819,6 +911,22 @@
         </section>
       </div>
       <button id="btnInstallGo" type="button">Seguir</button>
+    </div>
+  </div>
+
+  <!-- aviso de landscape (v23.6): cubre la ESCENA cuando el
+       teléfono está en vertical y el flujo de entrada ya
+       terminó — recomienda girar y NO trae botón de cerrar:
+       girar es la salida y al llegar el landscape se quita
+       solo. Durante bienvenida, instalación y tutorial no
+       aparece (esas pantallas se usan en vertical). La lógica
+       vive en el módulo 6.6 de la app (paintRotate). -->
+  <div id="rotateVeil" hidden>
+    <div class="card">
+      <img id="rotLogo" alt="Pica Boricua">
+      <h1>Gira tu teléfono</h1>
+      <p>Pica Boricua se ve y se juega mejor en horizontal.</p>
+      <div class="rotPhone" aria-hidden="true"></div>
     </div>
   </div>
   <canvas id="confetti" hidden></canvas>
@@ -981,6 +1089,76 @@ function judgeFinals(finals) {
    ofrece «Añadir a pantalla de inicio» en la hoja de
    Compartir (al abrir desde el navegador de otra app hay que
    abrir picaboricua.com en Safari y compartir otra vez).
+   AJUSTE v23.6 (2027-01-01, instrucciones de René dictadas
+   con fotos): la ENTRADA queda fija y se repite en cada
+   carga — (1) la BIENVENIDA sale SIEMPRE (primera, segunda,
+   tercera vez: la marca picaspr_bienvenida_v2 deja de
+   consultarse como puerta; se sigue escribiendo al entrar,
+   como registro); (2) la tarjeta de INSTALACIÓN sale
+   SIEMPRE también, tras la bienvenida y antes de la escena,
+   en el flujo del navegador de teléfono (la puerta de una
+   sola vez de picaspr_instalar_v1 sale igual; en standalone
+   la tarjeta sigue suprimida, como la diseñó la v23.3);
+   (3) el orden de entrada es cerrado: bienvenida →
+   instalación → escena, con el tutorial de primera vez
+   detrás de las dos tarjetas; (4) entra el AVISO DE
+   LANDSCAPE (módulo 6.6): con la escena activa y el
+   teléfono en vertical, una pantalla de la casa cubre la
+   escena y recomienda girar — sin botón de cerrar, «casi
+   obliga» — y se quita sola al llegar el landscape. Esta
+   instrucción DEROGA la línea de la spec del 2026-12-28
+   «sin avisos ni textos de gira el teléfono»; la
+   presentación de la escena (landscape nativa, v20) no
+   cambia. Y las esquinas blancas del logo en las dos
+   tarjetas se recortan por CSS (border-radius sobre la
+   imagen; el asset no se toca).
+   AJUSTE v23.7 (2027-01-02): el paquete «A JUGAR MÁS» que
+   René aprobó («Aplica tus recomendaciones») sobre la
+   v23.6, SIN tocar su flujo de entrada: (1) «Repetir
+   jugada» — el viejo «Otra vez» que CORRÍA la jugada al
+   tocarlo (y se deshabilitaba si el jugador componía otra,
+   punto 13 de la auditoría) pasa a RE-COMPONER la jugada
+   anterior y dejarla puesta, lista para «¡A CORRER!»; se
+   ofrece solo con jugada anterior y saldo que la cubra;
+   (2) la caja de toque de las fichas de monto llega al
+   mínimo de 48×48 px CSS en el teléfono landscape (medida
+   de René; el dibujo no cambia — crece el blanco tocable);
+   (3) «Compartir mi gane» tras ganar: imagen de canvas de
+   la casa y Web Share con archivo, o WhatsApp (wa.me) si
+   el navegador no comparte archivos — el texto dice
+   «(ficticios)» y «gratis», la sinceridad de la casa, y
+   suma el evento GoatCounter «compartir»; (4) los tres
+   DATOS CURIOSOS verificados del expediente entran al
+   repertorio ambiental (de vez en cuando, solo en reposo);
+   (5) el resultado ENSEÑA la regla del poste con una línea
+   generada del resultado real; (6) las ocho frases nuevas
+   del Piquero que dictó René: seis verbatim a sus pools y
+   dos como plantilla con el número real («¡Se pegó el
+   {N}!» al detenerse pegado a la marca; «¿Otra vez el
+   {N}?» cuando un número gana dos carreras seguidas).
+   CORRECCIÓN v23.7.1 (2027-01-02, grabación de René de la
+   v23.7 en prueba, auditada cuadro a cuadro): dos destellos
+   de transición en la entrada, corregidos por la máquina de
+   estados, sin temporizadores — (1) entre la bienvenida y
+   la instalación la escena se asomaba desnuda ~1 cuadro (la
+   bienvenida se escondía al toque y el flujo montaba lo
+   siguiente 400 ms después): ahora cada entrega monta la
+   cobertura siguiente ANTES de levantar la tarjeta actual,
+   en la misma tarea, y la cobertura es continua durante
+   toda la entrada; (2) tras «Seguir», el aviso de landscape
+   parpadeaba ~1 cuadro antes de que montara el tutorial
+   (la tarjeta se cerraba y el tutorial llegaba 150 ms
+   después). Y con decisión NUEVA de René del mismo día
+   («La pantalla de gira del teléfono se queda hasta que
+   gires el teléfono») el aviso gana PRIORIDAD sobre el
+   tutorial: terminadas las tarjetas, en portrait el aviso
+   está arriba y se queda — el tutorial pendiente NO
+   arranca en vertical, espera retenido detrás del aviso y
+   arranca al girar; si el teléfono vuelve a portrait a
+   mitad de tutorial o de escena, el aviso regresa y todo
+   continúa intacto al volver el landscape. Las tarjetas de
+   bienvenida e instalación siguen sin aviso. Nada más
+   cambia: contenidos de la v23.6+v23.7 exactos.
    ════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -1037,6 +1215,8 @@ function judgeFinals(finals) {
   };
   var horsePos = {};       // num → vueltas recorridas (float), como el motor
   var lastBet = null, lastRace = null, starting = false;
+  var lastWin = null;        // v23.7: { prize, num } de la última carrera ganada (para compartir)
+  var raceSeq = 0;           // v23.7: sello de carrera — guarda las frases diferidas de la definición
   var betDirty = false;    // el jugador compuso OTRA jugada tras la última liquidación
   var raceSkipAsked = false, rafId = null;
 
@@ -1111,8 +1291,8 @@ function judgeFinals(finals) {
      su sitio porque la escena no tiene espacios de auspiciador ni
      botón de compartir que los alimente.
      (La clave de semana y el formateo de fechas que vivían aquí
-     eran de la competencia en línea y de su muro de campeones:
-     salieron con ella en la v23.) */
+     eran de la competencia en línea y de su muro de campeones: salieron
+     con ella en la v23.) */
   function isStandalone() {
     return !!((window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true);
   }
@@ -1407,7 +1587,13 @@ function judgeFinals(finals) {
 
   /* ───────── globo del piquero ───────── */
   var bubble = $("bubble"), bubbleText = $("bubbleText"), bubbleEcho = $("bubbleEcho");
-  function say(txt, echoNum) {
+  // v23.7: el globo se «reclama» con la primera cosa que el
+  // juego dice que NO es el saludo de llegada — el saludo
+  // tardío (entra a los ~400 ms del flujo) jamás pisa el
+  // anuncio de una jugada que el jugador ya compuso.
+  var bubbleClaimed = false;
+  function say(txt, echoNum, esSaludo) {
+    if (!esSaludo) bubbleClaimed = true;
     bubbleText.textContent = txt;
     // ECO GRANDE: al tocar una casilla el piquero canta el número en
     // grande («¡El 4!») junto al texto — la confirmación de un
@@ -1415,6 +1601,49 @@ function judgeFinals(finals) {
     if (echoNum) { bubbleEcho.textContent = "¡El " + echoNum + "!"; bubbleEcho.hidden = false; }
     else bubbleEcho.hidden = true;
     bubble.classList.remove("pop"); void bubble.offsetWidth; bubble.classList.add("pop");
+  }
+
+  /* ════════════ FRASES DEL PIQUERO · repertorio v23.7 ════════
+     Las ocho frases que dictó René el 2027-01-02 (archivo
+     FRASES-PIQUERO-2027-01-02.md): seis entran VERBATIM a sus
+     pools y dos como PLANTILLA con el número real de la
+     carrera. Y los tres DATOS CURIOSOS verificados del
+     expediente (DATOS-CURIOSOS-2027-01-02.md, sección
+     «Sustitutos verificados» — los tres originales que trajo
+     René no constaban en la investigación y NO entran) se
+     suman al repertorio ambiental: salen de vez en cuando,
+     solo en reposo, nunca durante la narración de la carrera
+     ni encima de un resultado. */
+  var FRASE_SALUDOS = [
+    "La mesa está caliente… ¿a qué número le vas, mi gente?",
+    "Buenas noches desde la caseta. Aquí se juega limpio… y se pierde limpio también.",
+    "¡Qué noche! La pica está que arde."
+  ];
+  var FRASE_DEF_CUIDADO = "Cuidado con el que se pasa… aquí no se perdona.";
+  var FRASE_DEF_ARRIESGA = "El que no arriesga no gana… y el que se pasa, tampoco.";
+  var FRASE_AMBIENTE = "Tranquilo, que el saldo es de mentira… pero la emoción es de verdad.";
+  var DATOS_CURIOSOS = [
+    "¿Sabías que la pica solo es legal en fiestas patronales o festivales autorizados — máximo 15 días al año? Lo dice la Ley 25 de 1927.",
+    "El que manda es el poste: lo que se mide contra la marca blanca no es la nariz del caballo — es su ‘ombligo’, el tubo que lo sostiene.",
+    "Los 24 caballitos no corren con motor: el piquero le da a la manigueta y cada uno se va deteniendo por su propia inercia."
+  ];
+  // el repertorio ambiental rota EN ORDEN: los tres datos y
+  // las dos frases de ambiente se turnan, «de vez en cuando»
+  var AMBIENTE_ROT = DATOS_CURIOSOS.concat([FRASE_AMBIENTE, FRASE_SALUDOS[2]]);
+  function frasePego(n) { return "¡Se pegó el " + n + "! Ese caballo sabía lo que hacía."; }
+  function fraseOtraVez(n) { return "¿Otra vez el " + n + "? Ese número te tiene en la mira."; }
+  /* LA REGLA DEL POSTE, enseñada en el resultado (v23.7): la
+     línea se genera del resultado REAL — el ganador y la
+     lista de pasados de ESTA carrera; sin números inventados. */
+  function reglaPoste(winner, passed) {
+    if (passed && passed.length >= 24) return "Todos se pasaron de la marca — no gana nadie.";
+    return "El poste del " + winner + " quedó más cerca de la marca sin pasarse — por eso gana.";
+  }
+  /* el saludo al llegar a la escena: una frase del pool, al
+     azar — SOLO si el globo sigue libre (ver bubbleClaimed) */
+  function greet() {
+    if (bubbleClaimed) return;
+    say(FRASE_SALUDOS[Math.floor(Math.random() * FRASE_SALUDOS.length)], 0, true);
   }
 
   /* ───────── la carrera en CANVAS (v12) ─────────
@@ -1760,16 +1989,23 @@ function judgeFinals(finals) {
     if (on) syncChips();
     refreshPlaca();
   }
-  /* «Otra vez la misma jugada» NUNCA pisa una jugada distinta ya
-     compuesta (auditoría, punto 13): si el jugador compuso otra
-     jugada tras liquidar, el botón queda deshabilitado con su razón
-     escrita; repetir exige que la mesa esté como quedó al liquidar. */
+  /* «REPETIR JUGADA» (v23.7 — paquete aprobado por René):
+     sustituye al «Otra vez» anterior, que al tocarlo CORRÍA la
+     jugada al instante y se deshabilitaba con su razón si el
+     jugador componía otra (punto 13 de la auditoría — esa
+     conducta queda derogada por la spec nueva). Ahora el
+     botón se OFRECE solo cuando existe una jugada anterior y
+     el saldo la cubre entera; sin jugada anterior (primera
+     carrera de la sesión) o sin saldo, NO aparece. Un toque
+     RE-COMPONE la jugada de la carrera anterior en la mesa y
+     la deja puesta, lista para «¡A CORRER!» — nunca corre
+     sola. La jugada guardada ya nació validada contra los
+     topes de su tipo, así que re-componerla los respeta. */
   function refreshAgainBtn() {
     var btn = $("btnAgain");
     if (!btn) return;
-    var blocked = !!(lastBet && betDirty);
-    btn.disabled = blocked;
-    btn.textContent = blocked ? "↻ Otra vez… (ya compusiste otra jugada)" : "↻ Otra vez la misma jugada";
+    var offered = !!lastBet && !state.racing && !starting && state.balance >= lastBet.amount;
+    btn.classList.toggle("show", offered);
   }
   function renderHistory() {
     var box = $("histRows");
@@ -1880,6 +2116,7 @@ function judgeFinals(finals) {
     return a;
   }
   function runRace(bet) {
+    raceSeq++;
     state.racing = true;
     snd("manigueta");
     tocVar.ensure();
@@ -1965,7 +2202,7 @@ function judgeFinals(finals) {
     var reduced = reducedMotion();
     var vClock = 0, lastNow = null, skipShown = false;
     raceSkipAsked = false;
-    var saidStart = false, saidMid = false, saidDale = false, saidNear = false;
+    var saidStart = false, saidMid = false, saidDale = false, saidNear = false, saidCuidado = false;
     var saidLane = {}, saidPass = {}, zoomed = false;
     var prevPos = {}, hitstopStart = null, hitstopDone = false;
     say("¡Nadie más! Acomodando los caballitos…");
@@ -2053,6 +2290,17 @@ function judgeFinals(finals) {
         for (var m = 1; m <= 24; m++) {
           if (!saidPass[m] && racePlan.passedSet[m] && rtNow >= racePlan.stopT[m]) {
             saidPass[m] = true; say("¡Se pasó el " + m + "!");
+            // FRASE DE DEFINICIÓN de René (v23.7): tras el PRIMER
+            // pasado de la carrera, el piquero suelta su aviso —
+            // diferido para no pisar el «¡Se pasó el N!» y con
+            // guarda de carrera: si esta ya liquidó, no sale.
+            if (!saidCuidado) {
+              saidCuidado = true;
+              var seqCuidado = raceSeq;
+              setTimeout(function () {
+                if (state.racing && raceSeq === seqCuidado) say(FRASE_DEF_CUIDADO);
+              }, 1500);
+            }
           }
         }
         if (!saidNear && rtNow >= racePlan.stopT[racePlan.winner] && racePlan.gaps[racePlan.winner] <= 4) {
@@ -2077,6 +2325,10 @@ function judgeFinals(finals) {
     state.racing = false;
     $("btnSkip").hidden = true;
     raceSkipAsked = false;
+    // el ganador de la carrera ANTERIOR (para la plantilla
+    // «¿Otra vez el {N}?» de la v23.7): se lee del historial
+    // ANTES de que esta carrera lo encabece.
+    var prevWinner = state.history.length ? state.history[0].winner : 0;
     lastBet = { type: bet.type, selection: bet.selection.slice(), desc: bet.desc, amount: bet.amount, anchor: bet.anchor || 0 };
     betDirty = false; refreshAgainBtn();
     // el ganador se tiñe de dorado, los pasados se apagan y el
@@ -2111,9 +2363,11 @@ function judgeFinals(finals) {
       if (state.balance >= CAP) state.balance = CAP;
       var credited = round2(state.balance - prevShown);
       delta = round2(credited - bet.amount);
+      lastWin = { prize: credited, num: winner };   // v23.7: el gane compartible, con sus valores reales
       msg = "¡Págale el " + winner + "! El " + winner + " quedó pegao a la línea. ¡Tu jugada pegó!";
       if (credited < credit) msg += " ¡Llegaste al tope de $1,000!";
     } else {
+      lastWin = null;
       delta = -bet.amount;
       // LÍNEA ÉTICA (estudio game-dev, área 1.2): fuera el «la
       // próxima es tuya» — es un empujón a perseguir la pérdida.
@@ -2125,11 +2379,25 @@ function judgeFinals(finals) {
       var closeTxt = (myBest <= 7) ? " ¡Esa estuvo cerca!" : " ¡Así es la pica!";
       msg = "¡Salió el " + winner + "! Quedó más cerca de la meta sin pasarse. " +
         "Tu jugada era " + bet.desc + "." + closeTxt;
+      // FRASE DE RESULTADO de René (v23.7): si uno de TUS
+      // caballitos se pasó de la marca, el piquero cierra con
+      // su sentencia — «…y el que se pasa, tampoco».
+      if (bet.selection.some(function (sn3) { return passed.indexOf(sn3) >= 0; })) {
+        msg += " " + FRASE_DEF_ARRIESGA;
+      }
       if (state.balance <= 0) {
         state.balance = START_BALANCE;
         msg += " Te quedaste sin fichas, pero la casa te repone $50.00 pa' que sigas jugando.";
       }
     }
+    // PLANTILLAS de René (v23.7): disparan SOLO en su
+    // condición, con el número real de ESTA carrera — el
+    // «pegó» usa el mismo umbral de cercanía que el juego ya
+    // usa para cantar «casi en la línea» (gap del ganador ≤ 4),
+    // y el «otra vez» exige el mismo ganador dos carreras
+    // seguidas.
+    if (gaps[winner] >= 0 && gaps[winner] <= 4) msg = frasePego(winner) + " " + msg;
+    if (prevWinner && winner === prevWinner) msg += " " + fraseOtraVez(winner);
     state.history.unshift({ desc: capDesc(bet), winner: winner, amount: bet.amount, delta: delta });
     state.history = state.history.slice(0, 12);
     state.stats.races++;
@@ -2178,7 +2446,14 @@ function judgeFinals(finals) {
       'Tu jugada: ' + bet.desc + " · " + money(bet.amount) + " → " +
       (won ? '<span class="delta-pos">+' + money(delta + bet.amount).replace("$", "$") + " de premio · neto +" + money(delta) + "</span>"
            : '<span class="delta-neg">−' + money(bet.amount) + "</span>") +
-      "<br>Saldo: " + money(state.balance);
+      "<br>Saldo: " + money(state.balance) +
+      // v23.7: el resultado ENSEÑA la regla del poste — la
+      // línea sale del resultado real (ganador y pasados de
+      // esta carrera), y tras un gane va el botón de compartir.
+      '<div class="rrule">' + reglaPoste(winner, passed) + "</div>" +
+      (won ? '<button class="btn-share" id="btnShare" type="button">Compartir mi gane</button>' : "");
+    var btnShareEl = $("btnShare");
+    if (btnShareEl) btnShareEl.addEventListener("click", shareWin);
     setTimeout(function () {
       // la salida del zoom la conduce zoomOutStart (v21): anima el
       // regreso repintando el canvas en cada frame — quitar la
@@ -2199,7 +2474,7 @@ function judgeFinals(finals) {
       renderStatsLine(); renderHistory();
       setControlsEnabled(true);
       $("btnCorrer").textContent = "¡A CORRER!";
-      $("btnAgain").classList.toggle("show", !!(lastBet && state.balance >= lastBet.amount));
+      lastActivityAt = Date.now();   // v23.7: el reposo ambiental se mide desde la liquidación
       refreshAgainBtn();
       // CELEBRACIÓN POR MÚLTIPLO (rec. 1.4): la fiesta escala con
       // el premio — el número (20×) no celebra como la línea (4×)
@@ -2239,6 +2514,98 @@ function judgeFinals(finals) {
     requestAnimationFrame(step);
   }
 
+  /* ════════════ AMBIENTE DEL PIQUERO (v23.7) ════════
+     De vez en cuando, con la mesa en reposo, el piquero
+     suelta una línea del repertorio ambiental (los datos
+     curiosos verificados y las frases de ambiente, en
+     rotación). SOLO en reposo de verdad: sin carrera en
+     curso, sin flujo de entrada abierto, sin el aviso de
+     landscape encima, y con al menos 22 s desde el último
+     toque o desde la última liquidación — nunca durante la
+     narración de la carrera ni encima de un resultado. */
+  var lastActivityAt = Date.now();
+  var ambIdx = 0;
+  document.addEventListener("pointerdown", function () { lastActivityAt = Date.now(); }, true);
+  function ambientTick() {
+    if (state.racing || starting) return null;
+    if (entryFlowBusy()) return null;
+    var rv = $("rotateVeil");
+    if (rv && !rv.hidden) return null;
+    if (Date.now() - lastActivityAt < 22000) return null;
+    var line = AMBIENTE_ROT[ambIdx % AMBIENTE_ROT.length];
+    ambIdx++;
+    lastActivityAt = Date.now();
+    say(line);
+    return line;
+  }
+  setInterval(function () { ambientTick(); }, 4000);
+
+  /* ════════════ COMPARTIR EL GANE (v23.7) ════════
+     Tras una carrera GANADA, el panel trae «Compartir mi
+     gane»: se genera una imagen de la casa con canvas (fondo
+     verde de la marca, el caballito, «Gané $X con el N» con
+     los valores REALES de esa carrera y «picaboricua.com») y
+     se comparte con Web Share API con archivo donde el
+     navegador lo soporte; si no, se abre WhatsApp (wa.me)
+     con el texto. El TEXTO lleva la sinceridad de la casa:
+     el dinero es FICTICIO y el juego es GRATIS. El evento de
+     GoatCounter es «compartir», con el mismo mecanismo
+     (try/catch) de los demás eventos. */
+  function shareText() {
+    if (!lastWin) return "";
+    return "Gané " + money(lastWin.prize) + " (ficticios) en la pica con el " + lastWin.num +
+           " 🐎 Juega gratis en picaboricua.com";
+  }
+  function shareWaUrl() { return "https://wa.me/?text=" + encodeURIComponent(shareText()); }
+  function drawShareCanvas() {
+    if (!lastWin) return null;
+    var cv = document.createElement("canvas");
+    cv.width = 1200; cv.height = 630;
+    var x = cv.getContext("2d");
+    var g = x.createLinearGradient(0, 0, 0, 630);
+    g.addColorStop(0, "#0e6034"); g.addColorStop(1, "#063d1e");
+    x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
+    x.strokeStyle = "#ffd23f"; x.lineWidth = 8;
+    x.strokeRect(16, 16, 1168, 598);
+    if (sprReady) {
+      var hw = 340, hh = Math.round(hw * 561 / 833);
+      x.drawImage(sprImg, Math.round((1200 - hw) / 2), 58, hw, hh);
+    }
+    var line1 = "Gané " + money(lastWin.prize) + " con el " + lastWin.num;
+    x.textAlign = "center";
+    x.fillStyle = "#f7ead2";
+    x.font = "900 88px Georgia, 'Times New Roman', serif";
+    x.fillText(line1, 600, 428);
+    x.fillStyle = "#ffd23f";
+    x.font = "700 54px Georgia, 'Times New Roman', serif";
+    x.fillText("picaboricua.com", 600, 522);
+    return { canvas: cv, lines: [line1, "picaboricua.com"] };
+  }
+  function shareWin() {
+    if (!lastWin) return;
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'compartir', event: true }); } catch (e) { /* GoatCounter no cargó: el juego sigue */ }
+    var txt = shareText();
+    var fellBack = false;
+    function fallback() {
+      if (fellBack) return;
+      fellBack = true;
+      window.open(shareWaUrl(), "_blank");
+    }
+    try {
+      var drawn = drawShareCanvas();
+      if (drawn && navigator.canShare && drawn.canvas.toBlob) {
+        drawn.canvas.toBlob(function (blob) {
+          if (!blob) { fallback(); return; }
+          var file = new File([blob], "pica-boricua-gane.png", { type: "image/png" });
+          var data = { files: [file], text: txt };
+          if (navigator.canShare(data)) {
+            navigator.share(data).catch(function () { /* el jugador canceló o el share falló: no se insiste */ });
+          } else fallback();
+        }, "image/png");
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
   /* ───────── lanzar la apuesta ───────── */
   function launchBet(betObj) {
     var amt = betObj.amount;
@@ -2275,10 +2642,14 @@ function judgeFinals(finals) {
     launchBet({ type: state.type, selection: state.selection.slice(), desc: state.selDesc, amount: amt, anchor: state.anchor });
   });
   $("btnAgain").addEventListener("click", function () {
+    // «Repetir jugada» (v23.7): re-compone la jugada anterior
+    // y la deja PUESTA en la mesa — NO la corre. El jugador la
+    // ve, la puede ajustar, y corre con «¡A CORRER!» cuando
+    // quiera. Si el saldo ya no la cubre, el botón ni se
+    // ofrece (refreshAgainBtn); esta guarda es el segundo
+    // candado.
     if (!lastBet || state.racing || starting) return;
-    if (betDirty) { say("Ya compusiste otra jugada — esa se queda en la mesa."); return; }
-    if (state.balance < lastBet.amount) return;
-    betDirty = false;
+    if (state.balance < lastBet.amount) { refreshAgainBtn(); return; }
     state.type = lastBet.type;
     document.querySelectorAll(".sign").forEach(function (x) {
       var on = x.dataset.type === state.type;
@@ -2289,8 +2660,12 @@ function judgeFinals(finals) {
     state.selDesc = lastBet.desc;
     state.anchor = lastBet.anchor || lastBet.selection[0];
     state.amount = lastBet.amount;
+    betDirty = false;
     refreshBoardSel(); syncChips(); updateJugada(false);
-    launchBet({ type: lastBet.type, selection: lastBet.selection.slice(), desc: lastBet.desc, amount: lastBet.amount, anchor: state.anchor });
+    closeSheet();
+    say("Ahí está la misma jugada, puesta en la mesa — dale ¡A CORRER! cuando quieras.");
+    snd("tac");
+    refreshAgainBtn();
   });
   $("btnSkip").addEventListener("click", function () { raceSkipAsked = true; });
   document.querySelectorAll(".sign").forEach(function (tab) {
@@ -2347,6 +2722,10 @@ function judgeFinals(finals) {
          landscape en un teléfono vertical), SIN avisos, SIN
          puertas, SIN textos de «gira el teléfono». Al acostar
          el teléfono, llena el área visible, derecha.
+         (v23.6: la línea de «sin avisos» quedó derogada por
+         instrucción nueva de René — sobre la escena ya activa
+         vive el aviso de landscape del módulo 6.6; ESTA
+         presentación, la de la etapa en sí, no cambia.)
        · El ajuste es contra la VENTANA VISIBLE, nunca contra
          la pantalla física: viewportSize() mide el área visible
          real (visualViewport con las guardas de la v13 — por
@@ -2554,12 +2933,15 @@ function judgeFinals(finals) {
     $("tutSkip").style.visibility = st.final ? "hidden" : "visible";
     $("tutLayer").hidden = false;
     tutPlace(st.target ? st.target() : null);
+    paintRotate();   // v23.7.1: el aviso manda también sobre el tutorial — en horizontal queda fuera; si el paso se monta en vertical (reapertura a mano), el aviso lo cubre hasta girar
   }
   function tutStart() { if (tutIdx < 0) tutShow(0); }
   function tutEnd() {
     tutIdx = -1;
     $("tutLayer").hidden = true;
     tutMarkSeen();   // terminar o saltar: ya se enseñó, no vuelve solo
+    greet();   // v23.7: tras el tutorial, el saludo del piquero en la escena
+    paintRotate();   // flujo de entrada terminado: en vertical, el aviso cubre la escena
   }
   $("tutNext").addEventListener("click", function () {
     snd("tac");
@@ -2622,7 +3004,21 @@ function judgeFinals(finals) {
      aparición automática de una sola vez se mantiene tal
      cual; lo nuevo es que la guía ya no depende de ella.
      Apertura manual: «Seguir» SOLO cierra la tarjeta y
-     devuelve al juego — nunca encadena el tutorial. */
+     devuelve al juego — nunca encadena el tutorial.
+     AJUSTE v23.6 (2027-01-01, instrucción de René): la
+     tarjeta sale SIEMPRE en el flujo del navegador — tras la
+     bienvenida (que también sale siempre) y antes de la
+     escena, en CADA entrada, sea la primera, la segunda o
+     la tercera. La puerta de una sola vez SALE:
+     installApplies() ya no consulta picaspr_instalar_v1. La
+     clave NO se renombra ni se borra: showInstall la sigue
+     escribiendo al mostrar la tarjeta, como registro de que
+     se enseñó — pero ninguna decisión depende ya de ella.
+     En standalone la tarjeta sigue suprimida (ya instalado:
+     no hay nada que enseñar), y en escritorio tampoco sale
+     (sin plataforma no hay flujo). La entrada permanente de
+     «¿Cómo se juega?» no cambia: abre la misma tarjeta
+     cuando el jugador quiera. */
   var INS_KEY = "picaspr_instalar_v1";
   function insSeen() {
     try { return !!localStorage.getItem(INS_KEY); } catch (e) { return true; }
@@ -2643,7 +3039,14 @@ function judgeFinals(finals) {
   function installApplies() {
     // v23.4: sin la condición del tutorial — la pantalla es de
     // quien no la haya visto, haya visto el tutorial o no.
-    return !insSeen() && !isStandalone() && !!installPlatform();
+    // v23.6: sin la condición de la marca tampoco — la tarjeta
+    // sale SIEMPRE en el flujo del navegador de teléfono; solo
+    // la suprime el standalone (ya instalado) o la ausencia de
+    // plataforma (escritorio). insSeen() ya no decide nada: la
+    // clave se sigue escribiendo como registro al mostrarse la
+    // tarjeta (ver showInstall) y el lector queda para ese
+    // registro, sin uso como puerta.
+    return !isStandalone() && !!installPlatform();
   }
   /* Cómo se abrió la tarjeta: false = el flujo automático de
      apertura; true = el jugador la pidió desde «¿Cómo se
@@ -2675,7 +3078,8 @@ function judgeFinals(finals) {
     var il = $("insLogo"), vl = $("veilLogo");
     if (il && vl && !il.getAttribute("src")) il.setAttribute("src", vl.getAttribute("data-src"));
     $("installVeil").hidden = false;
-    insMarkSeen();   // vista queda vista, salga como salga de ella
+    insMarkSeen();   // la marca se sigue escribiendo como registro (v23.6: ya no es puerta de nada)
+    paintRotate();   // con una tarjeta de entrada abierta, el aviso de landscape no se mete
   }
   /* La entrada permanente de «¿Cómo se juega?» (v23.5): se
      pinta solo donde la guía sirve — teléfono con pasos
@@ -2692,25 +3096,151 @@ function judgeFinals(finals) {
     closeSheet();
     setTimeout(function () { showInstall(true); }, 60);
   });
-  /* La puerta del flujo de apertura: bienvenida → instalación
-     (si el jugador no la ha visto) → tutorial (solo si no lo
-     ha visto). Si ninguno toca, no se abre nada y el jugador
-     queda en el juego. */
+  /* El flujo de apertura (v23.6, orden cerrado de René):
+     bienvenida (SIEMPRE) → instalación (SIEMPRE en el flujo
+     del navegador de teléfono; suprimida en standalone) →
+     tutorial (solo si no se ha visto) → la escena. Si nada
+     toca, el jugador queda en el juego.
+     CORRECCIÓN v23.7.1 (2027-01-02, grabación de René): las
+     entregas entre tarjetas son SINCRÓNICAS y MONTA-PRIMERO —
+     la cobertura siguiente se monta ANTES de levantar la
+     tarjeta actual, dentro de la misma tarea, sin
+     temporizadores: ningún cuadro llega a pintarse con la
+     escena desnuda entre tarjetas (la v23.7 escondía la
+     bienvenida y montaba la instalación 400 ms después, y
+     cerraba la instalación 150 ms antes de montar el
+     tutorial: dos destellos cazados cuadro a cuadro). */
   function flowStart() {
     if (installApplies()) { showInstall(); return; }
-    if (!tutSeen()) tutStart();
+    flowAfterCards();
+  }
+  /* Lo que sigue a las tarjetas (tras la bienvenida sin
+     instalación, o tras el «Seguir» de la automática): el
+     tutorial si está pendiente — pero SOLO en landscape. En
+     portrait manda el aviso (decisión de René, 2027-01-02:
+     «La pantalla de gira del teléfono se queda hasta que
+     gires el teléfono»): el tutorial NO arranca en vertical;
+     queda RETENIDO (tutHeld, módulo 6.6) detrás del aviso y
+     arranca al girar. Sin tutorial pendiente: la escena, con
+     su saludo (v23.7), y el aviso encima si es portrait. Se
+     llama con la tarjeta actual AÚN MONTADA: lo que monte
+     aquí queda puesto antes de que aquella se levante. */
+  function flowAfterCards() {
+    if (!tutSeen()) {
+      if (portraitNow()) { tutHeld = true; paintRotate(); return; }
+      tutStart(); return;
+    }
+    greet();   // v23.7: el piquero saluda al llegar a la escena (pool de saludos)
+    paintRotate();
+  }
+  function portraitNow() {
+    var vp = viewportSize();
+    return vp.w > 0 && vp.h > vp.w;
   }
   $("btnInstallGo").addEventListener("click", function () {
     snd("tac");
-    $("installVeil").hidden = true;
     // apertura MANUAL (desde «¿Cómo se juega?»): «Seguir» solo
     // cierra la tarjeta y devuelve al juego, sin encadenar
-    // nada — el jugador ya estaba jugando.
-    if (insManual) { insManual = false; return; }
-    // al tutorial solo si no se ha visto; el veterano va
-    // directo al juego, sin tutorial impuesto.
-    setTimeout(function () { if (!tutSeen()) tutStart(); }, 150);
+    // nada — el jugador ya estaba jugando. El aviso se
+    // repinta con la tarjeta ya levantada: si el teléfono
+    // está en vertical, cubre la escena (o el tutorial si
+    // estuviera abierto detrás), como manda su regla.
+    if (insManual) {
+      insManual = false;
+      $("installVeil").hidden = true;
+      paintRotate();
+      return;
+    }
+    // Flujo automático: lo que sigue se decide y se MONTA con
+    // la tarjeta todavía puesta (flowAfterCards: el tutorial
+    // en landscape, o su retención con el aviso en portrait);
+    // solo entonces se levanta la tarjeta y se asienta el
+    // aviso — todo en la misma tarea, sin cuadro intermedio
+    // (v23.7.1: fuera el parpadeo del aviso antes del tutorial;
+    // en portrait el aviso sube UNA vez y se queda).
+    flowAfterCards();
+    $("installVeil").hidden = true;
+    paintRotate();
   });
+
+  /* ════════════ MÓDULO 6.6 · AVISO DE LANDSCAPE (v23.6) ════════
+     Instrucción de René (2027-01-01): «La mejor forma de ver
+     la aplicación Pica Boricua y el jugar es en forma
+     landscape. So casi obliga a la persona a que tenga que
+     ver el teléfono de forma landscape.» La pantalla
+     #rotateVeil — la tarjeta verde de la casa, con su
+     medallón — cubre la ESCENA y dice «Gira tu teléfono /
+     Pica Boricua se ve y se juega mejor en horizontal.» No
+     trae botón de cerrar: girar el teléfono es la salida, y
+     al llegar el landscape se quita sola. Esta instrucción
+     DEROGA la línea de la spec del 2026-12-28 («sin avisos,
+     sin puertas, sin textos de gira el teléfono»); la
+     presentación de la escena en sí no cambia (landscape
+     nativa ajustada a la ventana visible, v20) — el aviso es
+     una recomendación ENCIMA, no una rotación ni un bloqueo
+     del motor: detrás de él la escena sigue viva.
+     CONDICIONES (v23.6; REGLA NUEVA en la corrección
+     v23.7.1, decisión de René del 2027-01-02: «La pantalla
+     de gira del teléfono se queda hasta que gires el
+     teléfono» — sin girar no hay tutorial):
+       (a) las TARJETAS de entrada van sin aviso — bienvenida
+           e instalación se usan en vertical (entryCardsUp
+           las mira); el tutorial YA NO espera fuera: el
+           aviso tiene PRIORIDAD sobre él;
+       (b) la ventana visible es portrait (viewportSize, la
+           misma medida guardada de la v13 que usa fitStage).
+     Cumplidas las dos, el aviso está ARRIBA y se queda: su
+     única salida es el giro a landscape. Si el tutorial
+     está pendiente, NO arranca en portrait — queda retenido
+     (tutHeld) detrás del aviso y arranca al girar, desde su
+     primer paso. Si el jugador vuelve a portrait a mitad de
+     tutorial o de escena, el aviso regresa y lo cubre todo;
+     al volver el landscape, el tutorial sigue en el mismo
+     paso y la escena (y la carrera) intactos — el aviso
+     nunca reinicia ni pausa nada, solo cubre. En landscape
+     — teléfono acostado o escritorio — nunca aparece. Se
+     repinta en los mismos eventos que re-ajustan la etapa
+     (resize, orientationchange, visualViewport, pageshow,
+     load y pases diferidos) y en cada transición del flujo
+     (entregas entre tarjetas, mostrar la tarjeta a mano,
+     abrir, avanzar y cerrar el tutorial). */
+  function entryFlowBusy() {
+    return !$("veil").hidden || !$("installVeil").hidden || tutIdx >= 0;
+  }
+  /* Solo las TARJETAS de entrada: la puerta del aviso. (No
+     confundir con entryFlowBusy, que incluye el tutorial y
+     sigue mandando en el ambiente del piquero y en el gancho
+     de QA, como en la v23.7.) */
+  function entryCardsUp() {
+    return !$("veil").hidden || !$("installVeil").hidden;
+  }
+  /* El tutorial pendiente RETENIDO por el aviso: se pone al
+     llegar el turno del tutorial con el teléfono en vertical
+     (flowAfterCards) y se suelta aquí, al girar a landscape:
+     el aviso se levanta y arranca lo que seguía. */
+  var tutHeld = false;
+  function paintRotate() {
+    var rv = $("rotateVeil");
+    if (!rv) return;
+    var portrait = portraitNow();
+    var show = portrait && !entryCardsUp();
+    if (show) {
+      // el medallón viaja diferido como los demás: se copia la
+      // referencia del velo (local o producción, según la copia)
+      var rl = $("rotLogo"), vl = $("veilLogo");
+      if (rl && vl && !rl.getAttribute("src")) rl.setAttribute("src", vl.getAttribute("data-src"));
+    }
+    rv.hidden = !show;
+    // el giro a landscape con el tutorial retenido: se
+    // levanta el aviso y el tutorial arranca (tutStart →
+    // tutShow vuelve a pintar el aviso, ya en horizontal:
+    // queda abajo). Con una tarjeta abierta no se suelta:
+    // la retención es de DESPUÉS de las tarjetas.
+    if (!portrait && tutHeld && !entryCardsUp()) {
+      tutHeld = false;
+      tutStart();
+    }
+  }
 
   /* ───────── arranque ───────── */
   load();
@@ -2737,31 +3267,50 @@ function judgeFinals(finals) {
   window.addEventListener("load", fitStage);
   if (window.visualViewport) visualViewport.addEventListener("resize", fitStage);
   [150, 450, 1000].forEach(function (ms) { setTimeout(fitStage, ms); });
+  // el aviso de landscape (módulo 6.6) se repinta en los
+  // mismos eventos y pases que re-ajustan la etapa
+  window.addEventListener("resize", paintRotate);
+  window.addEventListener("orientationchange", paintRotate);
+  window.addEventListener("pageshow", paintRotate);
+  window.addEventListener("load", paintRotate);
+  if (window.visualViewport) visualViewport.addEventListener("resize", paintRotate);
+  [150, 450, 1000].forEach(function (ms) { setTimeout(paintRotate, ms); });
+  paintRotate();
   // fullscreen al primer toque, donde la API lo permita (una
   // vez, y en el evento «click» — ver askFullscreen)
   document.addEventListener("click", askFullscreen, { once: true });
   var veil = $("veil");
-  try {
-    if (localStorage.getItem(WELCOME_KEY)) veil.hidden = true;
-  } catch (e) {}
-  // CARGA DIFERIDA: el logo del velo solo se descarga cuando el
-  // velo se va a mostrar de verdad (la primera visita); quien ya
-  // lo vio nunca paga esos 140 KB.
-  if (!veil.hidden) {
-    var vl = $("veilLogo");
-    if (vl && !vl.getAttribute("src")) vl.setAttribute("src", vl.getAttribute("data-src"));
-  }
+  // v23.6: la bienvenida sale SIEMPRE, en cada carga — la
+  // marca picaspr_bienvenida_v2 ya NO se consulta para
+  // esconderla (era la puerta de «solo la primera vez»). El
+  // velo nace visible en la página y aquí se queda visible.
+  // CARGA DIFERIDA: el logo del velo se descarga al arrancar,
+  // porque el velo se va a mostrar siempre; la caché del SW
+  // lo sirve sin red desde la segunda visita.
+  var vl = $("veilLogo");
+  if (vl && !vl.getAttribute("src")) vl.setAttribute("src", vl.getAttribute("data-src"));
   // un toque en la escena completa el conteo del premio al instante
   $("stage").addEventListener("pointerdown", finishCountUpNow);
   $("btnPlay").addEventListener("click", function () {
-    veil.hidden = true;
+    // la marca se sigue escribiendo como registro de entrada;
+    // desde la v23.6 no decide nada (la bienvenida volverá a
+    // salir en la próxima carga igual).
     try { localStorage.setItem(WELCOME_KEY, "1"); } catch (e) {}
     snd("manigueta");
-    // tras entrar a la escena corre el flujo de apertura
-    // (instalación si el jugador no la ha visto — v23.4: sea
-    // nuevo o veterano — y detrás el tutorial si toca); el
-    // propio flujo decide qué abre, si algo.
-    setTimeout(flowStart, 400);
+    // tras la bienvenida corre el flujo de apertura cerrado
+    // de la v23.6: instalación (siempre en el navegador de
+    // teléfono; suprimida en standalone) y detrás el tutorial
+    // si toca; el propio flujo decide qué abre, si algo.
+    // v23.7.1: el flujo corre SINCRÓNICO y con la bienvenida
+    // AÚN MONTADA — lo que sigue (la tarjeta de instalación,
+    // el tutorial o la retención con el aviso) queda puesto
+    // ANTES de levantarla, en la misma tarea: la escena nunca
+    // se asoma entre tarjetas (la v23.7 la escondía al toque
+    // y montaba lo siguiente 400 ms después: el destello que
+    // René cazó en su grabación).
+    flowStart();
+    veil.hidden = true;
+    paintRotate();   // asienta el aviso para el estado entregado (con tarjeta o tutorial montados, queda fuera; en la escena en vertical, arriba)
   });
 
   /* Medición de instalaciones (de la v16): la primera apertura en
@@ -2795,13 +3344,12 @@ function judgeFinals(finals) {
       })();
     } catch (e) { /* la medición nunca rompe el arranque */ }
   })();
-  // Flujo de apertura para quien ya vio el velo en versiones
-  // anteriores (su velo no sale y no hay «¡A jugar!» que lo
-  // lance): abre solo tras el arranque — el mensaje de
-  // instalación si el jugador no lo ha visto (v23.4: también
-  // el veterano del tutorial) y el tutorial si nunca se vio.
-  // En un perfil limpio manda el botón del velo (ver btnPlay).
-  if (veil.hidden) setTimeout(flowStart, 600);
+  // v23.6: ya no hay arranque automático del flujo — la
+  // bienvenida sale SIEMPRE y el flujo de apertura lo lanza
+  // siempre su botón «¡A jugar!» (ver btnPlay). El antiguo
+  // atajo para quien «ya vio el velo» (flowStart a los 600 ms
+  // con el velo escondido) desaparece con la puerta que lo
+  // hacía posible.
 
   // ganchos de prueba (no visibles): permiten conducir una carrera en QA
   window.__picaV2 = { state: state, horsePos: horsePos, placeCaballo: placeCaballo,
@@ -2819,6 +3367,29 @@ function judgeFinals(finals) {
                                  entryVisible: (function () { var b = $("btnInstallHelp"); return b ? !b.hidden : null; })(),
                                  flag: (function () { try { return localStorage.getItem(INS_KEY); } catch (e) { return null; } })() };
                       },
+                      rotateState: function () {
+                        return { visible: !$("rotateVeil").hidden,
+                                 busy: entryFlowBusy(),
+                                 held: tutHeld };
+                      },
+                      // v23.7 · paquete «a jugar más»: repertorio de
+                      // frases y datos, plantillas, regla del poste,
+                      // compartir y ambiente — para las pruebas.
+                      frases: { saludos: FRASE_SALUDOS, datos: DATOS_CURIOSOS, ambiente: AMBIENTE_ROT,
+                                cuidado: FRASE_DEF_CUIDADO, arriesga: FRASE_DEF_ARRIESGA,
+                                pego: frasePego, otraVez: fraseOtraVez },
+                      reglaPoste: reglaPoste,
+                      greet: greet,
+                      refreshAgain: refreshAgainBtn,
+                      lastRaceState: function () { return lastRace; },
+                      shareInfo: function () {
+                        return lastWin ? { prize: lastWin.prize, num: lastWin.num,
+                                           texto: shareText(), wa: shareWaUrl() } : null;
+                      },
+                      shareWin: shareWin,
+                      drawShare: function () { return lastWin ? drawShareCanvas() : null; },
+                      ambiente: { tick: ambientTick,
+                                  forzarReposo: function () { lastActivityAt = 0; } },
                       countersState: function () { return counters; } };
 })();
 
