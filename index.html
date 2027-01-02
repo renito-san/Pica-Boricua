@@ -1460,6 +1460,142 @@ function judgeFinals(finals) {
     return { play: play, ensure: ensure };
   })();
 
+  /* ───────── BULLICIO DE LA GENTE · cama ambiental (v23.7.3) ────
+     Orden de René (2027-01-02): «no escucho el bullicio de la
+     gente». La caseta gana una CAMA de murmullo de multitud —
+     las grabaciones CC0 de las piezas (gente-A de eguobyte,
+     freesound 360703; gente-B de SoundSnap, Wikimedia 442697;
+     ambas CC0 1.0) fundidas en un loop de 30 s sin costura
+     (bullicio.mp3) — que suena DE FONDO en toda la escena y
+     SUBE con la carrera, siempre GRADUAL: rampas suaves con
+     setTargetAtTime, nada de saltos.
+       · reposo (la escena, entre carreras): murmullo bajo;
+       · carrera (del ¡A CORRER! a la definición): sube en
+         ~2.5 s a nivel medio-alto;
+       · definición (desde «¡Viene la definición!»): el pico;
+       · liquidación: baja en ~3.7 s de vuelta al fondo.
+     DUCKING: cuando el Piquero habla (cada say()), la cama
+     baja a menos de la mitad y se recupera al terminar la
+     línea — la narración es la prioridad y nunca se tapa.
+     La cama corre por una vía WebAudio PROPIA, FUERA del
+     bloque congelado PicaSnd (que no se toca): obedece su
+     interruptor de sonido (isOn(), sondeado en el latido) y
+     nace solo tras el primer gesto, cuando la escena queda
+     activa tras el flujo de entrada (la llaman flowAfterCards
+     y tutEnd). Con la página oculta el contexto se suspende
+     y al volver continúa. Si algo falla (sin WebAudio, sin
+     red, decode imposible) la cama no suena y el juego sigue
+     intacto — la misma tolerancia que la vía del «toc». */
+  var Bullicio = (function () {
+    var NIVEL = { reposo: 0.16, carrera: 0.42, definicion: 0.62 };
+    var DUCK = 0.45;                    // factor bajo la voz del piquero
+    var TAU = { subida: 0.85, pico: 0.7, bajada: 1.25, duck: 0.18, suelta: 0.55, entrada: 0.9 };
+    var ctx = null, buf = null, srcNode = null, gainNode = null;
+    var iniciada = false, fallida = false, cargando = false;
+    var estado = "reposo";              // reposo | carrera | definicion
+    var duckHasta = 0, objetivoAct = 0, ultimoEnvio = -1;
+    function encendido() { try { return !window.PicaSnd || window.PicaSnd.isOn(); } catch (e) { return true; } }
+    function destino() {
+      if (!encendido() || document.hidden) return 0;
+      var base = NIVEL[estado] || NIVEL.reposo;
+      return (Date.now() < duckHasta) ? base * DUCK : base;
+    }
+    function aplica(tau) {
+      if (!ctx || !gainNode) return;
+      var t = destino();
+      objetivoAct = t;
+      // sin cambio de destino no se re-manda la rampa: la que
+      // va en vuelo conserva SU constante de tiempo
+      if (Math.abs(ultimoEnvio - t) < 0.004) return;
+      ultimoEnvio = t;
+      try { gainNode.gain.setTargetAtTime(t, ctx.currentTime, tau); } catch (e) {}
+    }
+    function ensure() {
+      if (ctx || fallida || cargando) return;
+      cargando = true;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { fallida = true; cargando = false; return; }
+        ctx = new AC();
+        fetch("bullicio.mp3").then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+          ctx.decodeAudioData(ab, function (b) {
+            buf = b; cargando = false;
+            if (iniciada) arranca();
+          }, function () { fallida = true; cargando = false; });
+        }).catch(function () { fallida = true; cargando = false; });
+      } catch (e) { fallida = true; cargando = false; }
+    }
+    function arranca() {
+      if (!ctx || !buf || srcNode) return;
+      try {
+        if (ctx.state === "suspended") ctx.resume();
+        srcNode = ctx.createBufferSource();
+        srcNode.buffer = buf; srcNode.loop = true;
+        gainNode = ctx.createGain(); gainNode.gain.value = 0;
+        srcNode.connect(gainNode); gainNode.connect(ctx.destination);
+        srcNode.start();
+        ultimoEnvio = 0;
+        aplica(TAU.entrada);            // nace desde el silencio, suave
+      } catch (e) { fallida = true; }
+    }
+    function start() {
+      if (iniciada || fallida) return;
+      iniciada = true;
+      ensure();
+      if (buf) arranca();
+      // si el contexto quedó suspendido (política de autoplay:
+      // el arranque no vino de un gesto), el próximo toque en
+      // cualquier parte lo despierta — una sola vez
+      if (ctx && ctx.state === "suspended") {
+        var wake = function () {
+          document.removeEventListener("pointerdown", wake, true);
+          try { if (ctx.state === "suspended") ctx.resume(); } catch (e) {}
+        };
+        document.addEventListener("pointerdown", wake, true);
+      }
+    }
+    function setEstado(nuevo, tau) {
+      if (estado === nuevo) return;
+      estado = nuevo;
+      aplica(tau);
+    }
+    // latido de la cama (4×s): suelta el ducking al terminar la
+    // línea del piquero y obedece el interruptor de sonido —
+    // sin cambio de destino, aplica() no toca la rampa en vuelo
+    setInterval(function () { if (iniciada && !fallida && srcNode) aplica(TAU.suelta); }, 250);
+    document.addEventListener("visibilitychange", function () {
+      if (!ctx || fallida) return;
+      try {
+        if (document.hidden) ctx.suspend();
+        else if (iniciada) { ctx.resume(); aplica(TAU.suelta); }
+      } catch (e) {}
+    });
+    return {
+      start: start,
+      carrera: function () { setEstado("carrera", TAU.subida); },
+      definicion: function () { setEstado("definicion", TAU.pico); },
+      reposo: function () { setEstado("reposo", TAU.bajada); },
+      duckFor: function (txt) {
+        if (!iniciada || fallida) return;
+        var ms = 900 + String(txt || "").length * 40;
+        ms = Math.max(1400, Math.min(4200, ms));
+        var hasta = Date.now() + ms;
+        if (hasta > duckHasta) duckHasta = hasta;
+        aplica(TAU.duck);
+      },
+      state: function () {
+        return { iniciada: iniciada, fallida: fallida, estado: estado,
+                 base: NIVEL[estado],
+                 objetivo: Math.round(objetivoAct * 1000) / 1000,
+                 ganancia: gainNode ? Math.round(gainNode.gain.value * 1000) / 1000 : 0,
+                 duck: Date.now() < duckHasta, encendido: encendido(),
+                 ctx: ctx ? ctx.state : null,
+                 duracion: buf ? Math.round(buf.duration * 100) / 100 : 0,
+                 loop: srcNode ? !!srcNode.loop : false };
+      }
+    };
+  })();
+
   /* ───────── homografía del fieltro ───────── */
   function homography(dst) {
     // unit square (0,0)(1,0)(1,1)(0,1) → dst [tl,tr,br,bl]
@@ -1600,6 +1736,7 @@ function judgeFinals(finals) {
   var bubbleClaimed = false;
   function say(txt, echoNum, esSaludo) {
     if (!esSaludo) bubbleClaimed = true;
+    Bullicio.duckFor(txt);   // v23.7.3: el piquero habla → la cama se agacha bajo su voz
     bubbleText.textContent = txt;
     // ECO GRANDE: al tocar una casilla el piquero canta el número en
     // grande («¡El 4!») junto al texto — la confirmación de un
@@ -2124,6 +2261,7 @@ function judgeFinals(finals) {
   function runRace(bet) {
     raceSeq++;
     state.racing = true;
+    Bullicio.carrera();   // v23.7.3: la cama sube gradualmente con la carrera
     snd("manigueta");
     tocVar.ensure();
     setControlsEnabled(false);
@@ -2281,7 +2419,7 @@ function judgeFinals(finals) {
       renderRace();
       if (!saidStart && raceT >= GATHER) { saidStart = true; say("¡Salieron!"); }
       if (!saidDale && raceT > GATHER + RACE_CRUISE * 0.45 && raceT <= GATHER + RACE_CRUISE) { saidDale = true; say("¡Dale con todo!"); }
-      if (racePlan && !saidMid && raceT > GATHER + RACE_CRUISE) { saidMid = true; say("¡Viene la definición!"); }
+      if (racePlan && !saidMid && raceT > GATHER + RACE_CRUISE) { saidMid = true; Bullicio.definicion(); say("¡Viene la definición!"); }
       if (racePlan && raceT > GATHER + RACE_CRUISE) {
         var rtNow = raceT - GATHER;
         for (var L = 0; L < 4; L++) {
@@ -2329,6 +2467,7 @@ function judgeFinals(finals) {
   function capDesc(bet) { return TYPES[bet.type].label + ": " + bet.selection.join(", "); }
   function finishRace(bet, winner, passed, gaps) {
     state.racing = false;
+    Bullicio.reposo();   // v23.7.3: liquidada la carrera, la cama baja de vuelta al fondo
     $("btnSkip").hidden = true;
     raceSkipAsked = false;
     // el ganador de la carrera ANTERIOR (para la plantilla
@@ -2947,6 +3086,7 @@ function judgeFinals(finals) {
     $("tutLayer").hidden = true;
     tutMarkSeen();   // terminar o saltar: ya se enseñó, no vuelve solo
     greet();   // v23.7: tras el tutorial, el saludo del piquero en la escena
+    Bullicio.start();   // v23.7.3: la escena queda activa tras el tutorial: nace la cama
     paintRotate();   // flujo de entrada terminado: en vertical, el aviso cubre la escena
   }
   $("tutNext").addEventListener("click", function () {
@@ -3137,6 +3277,7 @@ function judgeFinals(finals) {
       tutStart(); return;
     }
     greet();   // v23.7: el piquero saluda al llegar a la escena (pool de saludos)
+    Bullicio.start();   // v23.7.3: la escena queda activa tras las tarjetas: nace la cama
     paintRotate();
   }
   function portraitNow() {
@@ -3378,6 +3519,10 @@ function judgeFinals(finals) {
                                  busy: entryFlowBusy(),
                                  held: tutHeld };
                       },
+                      // v23.7.3 · la cama de bullicio: su estado
+                      // completo para las pruebas (y la marca de
+                      // la versión en la prueba de actualización)
+                      bullicioState: function () { return Bullicio.state(); },
                       // v23.7 · paquete «a jugar más»: repertorio de
                       // frases y datos, plantillas, regla del poste,
                       // compartir y ambiente — para las pruebas.

@@ -228,15 +228,28 @@
 // arranca hasta girar, y al volver a vertical a mitad de
 // tutorial o de escena el aviso regresa y todo continúa
 // intacto al acostarlo. Nada más cambia.
+// La v23.7.3 (2027-01-02) fuerza el refresco tras la
+// CAMA DE BULLICIO pedida por René («no escucho el
+// bullicio de la gente»): entra bullicio.mp3 — el loop
+// de 30 s sin costura de las grabaciones CC0 de las
+// piezas (gente-A de eguobyte y gente-B de SoundSnap,
+// CC0 1.0) — que la página suena de fondo en toda la
+// escena por una vía WebAudio propia, fuera del bloque
+// PicaSnd, subiendo gradual en la carrera y agachándose
+// bajo la voz del piquero. El archivo entra a la
+// precarga local para que la cama suene también sin
+// conexión. El motor, el juez, el flujo de entrada y
+// el resto del sonido no cambian.
 
-const CACHE_NAME = "pica-escena-prototipo-v23-7-1";
+const CACHE_NAME = "pica-escena-prototipo-v23-7-3";
 const PROD = "https://picaboricua.com/";
 const LOCAL_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./escena.webp",
-  "./caballo.webp"
+  "./caballo.webp",
+  "./bullicio.mp3"
 ];
 const PROD_ASSETS = [
   "icon-192.png",
